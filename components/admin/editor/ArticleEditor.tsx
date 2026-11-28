@@ -263,7 +263,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
   const category = init.categories.find((c) => c.id === draft.categoryId)
   const author = init.authors.find((x) => x.id === draft.authorId)
   const preset = presetFor(category?.slug, draft.type)
-  const status = isPublic ? '공개 중' : init.visibility === 'withdrawn' ? '비공개(발행 취소됨)' : '초안'
+  const status = isPublic ? '공개 중' : init.visibility === 'withdrawn' ? '비공개(발행 취소됨)' : '발행 전'
 
   return (
     <div

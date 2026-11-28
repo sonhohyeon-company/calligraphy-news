@@ -245,6 +245,11 @@ alter table public.audit_logs enable row level security;
 
 revoke all on all tables in schema public from anon;
 revoke all on all sequences in schema public from anon;
+-- 편집국(로그인 사용자)·발행 작업(service_role)의 표 권한을 명시한다. 행 단위 접근은 아래 RLS 정책이 정한다.
+-- (Supabase 프로젝트를 만들 때 ‘새 표 API 자동 허용’을 꺼 둔 경우에도 똑같이 동작하도록)
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant usage, select on all sequences in schema public to authenticated, service_role;
 
 create policy profiles_self_read on public.profiles for select to authenticated
   using (user_id = auth.uid() or public.is_admin());

@@ -170,7 +170,7 @@ test('기사 작성부터 발행·수정·비공개·휴지통·복원까지', a
   await page.getByRole('button', { name: `복원: ${TITLE} (수정)` }).click()
   await expect(page.getByText('초안으로 복원했습니다.')).toBeVisible()
   await page.goto(editUrl)
-  await expect(page.getByText('상태:').locator('strong')).toHaveText('초안')
+  await expect(page.getByText('상태:').locator('strong')).toHaveText('발행 전')
   expect((await page.request.get(`/articles/${slug}`)).status()).toBe(404) // 복원은 자동 재발행하지 않는다
 })
 
