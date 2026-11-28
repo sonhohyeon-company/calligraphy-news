@@ -76,10 +76,12 @@ export async function createArticle(form: FormData) {
     if (error) fail(error)
     const id = (data as { id: string }).id
     // 형식(분류+유형)과 기본 작성자를 첫 저장으로 기록. 작성자: 본인과 연결된 기자 → 없으면 기자가 한 명뿐일 때 그 기자
-    const { data: authors } = await sb.from('authors').select('id, user_id').eq('active', true)
+    const [{ data: authors }, { data: cat }, { data: art }] = await Promise.all([
+      sb.from('authors').select('id, user_id').eq('active', true),
+      sb.from('categories').select('id').eq('slug', preset.cat).maybeSingle(),
+      sb.from('articles').select('slug, version').eq('id', id).single(),
+    ])
     const author = (authors ?? []).find((a) => a.user_id === editor.userId) ?? ((authors ?? []).length === 1 ? authors![0] : undefined)
-    const { data: cat } = await sb.from('categories').select('id').eq('slug', preset.cat).maybeSingle()
-    const { data: art } = await sb.from('articles').select('slug, version').eq('id', id).single()
     const payload = normalizeDraft({
       slug: art!.slug,
       body: { type: 'doc', content: [] },

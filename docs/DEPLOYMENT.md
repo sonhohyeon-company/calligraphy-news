@@ -65,6 +65,8 @@
 
 ## 3. Vercel (Hobby)
 
+> 서버 함수 지역은 `vercel.json` 의 `regions: ["icn1"]`(서울)로 고정한다. Supabase 가 서울(ap-northeast-2)이라 기본값(미국 동부 iad1)이면 편집국 DB 호출마다 태평양을 오가 화면이 몇 초씩 느려진다 (2026-11-28 확인).
+
 1. 발행인 계정으로 GitHub 저장소 Import (Framework: Next.js, 기본 빌드 명령)
 2. Environment Variables (Production)
 
