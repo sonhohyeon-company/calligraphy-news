@@ -1,0 +1,362 @@
+{
+  "id": "0524d1de-1056-4abf-85a6-7ebf3a5352c2",
+  "revisionId": "7543025a-6ad2-458d-a8a4-fd5e927652b9",
+  "slug": "20261128-pt538s",
+  "title": "[샘플] 중·고등학생 대상 전국 청소년 캘리그라피 공모전, 12월 8일부터 접수",
+  "subtitle": "",
+  "summary": "먹빛교육재단이 전국 중·고등학생을 대상으로 한 캘리그라피 공모전 작품을 12월 8일(화)부터 1월 12일(화)까지 받는다. 디지털 부문이 새로 생겼다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "먹빛교육재단이 전국 중·고등학생을 대상으로 ‘전국 청소년 캘리그라피 공모전’을 연다. 접수는 12월 8일(화)부터 1월 12일(화)까지다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "주제: ‘나에게 하는 말’"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "스스로에게 해 주고 싶은 말을 한 문장으로 골라 쓰면 된다. 올해는 태블릿으로 쓴 작품을 받는 디지털 부문이 처음 생겼다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "부문과 규격"
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "content": [
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "부문"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "규격"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "붓"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "화선지 반절 이하"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "펜·마카"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A3 이하"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "디지털"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "2000×3000 픽셀 이상 이미지"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "figure",
+                    "attrs": {
+                      "mediaId": "adeccfb9-95e2-49b0-94da-c78864d39ca3"
+                    }
+                  },
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "시상"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "대상 1명, 금상 3명, 은상 5명: 상장"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "지도교사상: 수상 학생의 지도교사"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "수상작은 재단 누리집과 3월 수상작 전시회에서 공개한다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "이 기사는 신문 화면 구성을 보여 주기 위한 샘플입니다. 공모전과 단체는 모두 가상입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "먹빛교육재단이 전국 중·고등학생을 대상으로 ‘전국 청소년 캘리그라피 공모전’을 연다. 접수는 12월 8일(화)부터 1월 12일(화)까지다.\n주제: ‘나에게 하는 말’\n스스로에게 해 주고 싶은 말을 한 문장으로 골라 쓰면 된다. 올해는 태블릿으로 쓴 작품을 받는 디지털 부문이 처음 생겼다.\n부문과 규격\n부문\n규격\n붓\n화선지 반절 이하\n펜·마카\nA3 이하\n디지털\n2000×3000 픽셀 이상 이미지\n시상\n대상 1명, 금상 3명, 은상 5명: 상장\n지도교사상: 수상 학생의 지도교사\n수상작은 재단 누리집과 3월 수상작 전시회에서 공개한다.\n이 기사는 신문 화면 구성을 보여 주기 위한 샘플입니다. 공모전과 단체는 모두 가상입니다.",
+  "categorySlug": "contests",
+  "type": "contest",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T14:59:25.060Z",
+  "modifiedAt": "2026-11-28T14:59:25.060Z",
+  "image": {
+    "id": "adeccfb9-95e2-49b0-94da-c78864d39ca3",
+    "alt": "주황색 번짐 위에 먹으로 그린 커다란 원이 있는 세로형 포스터",
+    "caption": "[샘플] 전국 청소년 캘리그라피 공모전 포스터",
+    "credit": "샘플 이미지 (AI 생성)",
+    "artworkTitle": "",
+    "artist": "",
+    "source": "",
+    "transcription": "",
+    "scriptStyle": "",
+    "materials": "",
+    "thumb": {
+      "src": "/media/49b40f01e6b469fe7070fb0a6b410ce414f4a0ef7e80c7ba84f20b583835676d.jpg",
+      "width": 320,
+      "height": 480,
+      "bytes": 21632
+    },
+    "body": {
+      "src": "/media/92fb3d875db369272ba1d23f447141dd5b8e422e0e530ff12593a943e107b6e9.jpg",
+      "width": 853,
+      "height": 1280,
+      "bytes": 130831
+    },
+    "large": {
+      "src": "/media/af6a7a9e49b6d75e9280524fe01ae84c1a0ebcabe4b5df742ce76869fabd2bf1.jpg",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 199794
+    }
+  },
+  "photos": [
+    {
+      "id": "adeccfb9-95e2-49b0-94da-c78864d39ca3",
+      "alt": "주황색 번짐 위에 먹으로 그린 커다란 원이 있는 세로형 포스터",
+      "caption": "[샘플] 전국 청소년 캘리그라피 공모전 포스터",
+      "credit": "샘플 이미지 (AI 생성)",
+      "artworkTitle": "",
+      "artist": "",
+      "source": "",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/49b40f01e6b469fe7070fb0a6b410ce414f4a0ef7e80c7ba84f20b583835676d.jpg",
+        "width": 320,
+        "height": 480,
+        "bytes": 21632
+      },
+      "body": {
+        "src": "/media/92fb3d875db369272ba1d23f447141dd5b8e422e0e530ff12593a943e107b6e9.jpg",
+        "width": 853,
+        "height": 1280,
+        "bytes": 130831
+      },
+      "large": {
+        "src": "/media/af6a7a9e49b6d75e9280524fe01ae84c1a0ebcabe4b5df742ce76869fabd2bf1.jpg",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 199794
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "먹빛교육재단 공모 안내 (가상 · 샘플 기사)",
+      "url": "",
+      "type": "official"
+    }
+  ],
+  "event": {
+    "name": "전국 청소년 캘리그라피 공모전 (샘플)",
+    "organizer": "먹빛교육재단 (가상)",
+    "startDate": "2026-12-08",
+    "endDate": "2027-01-12",
+    "deadlineText": "1월 12일(화) 오후 6시까지 (학교 단위 또는 개인 접수)",
+    "venue": "온라인 접수 (재단 누리집)",
+    "target": "전국 중·고등학생",
+    "officialUrl": "",
+    "contact": "",
+    "checkedAt": "2026-11-28"
+  },
+  "corrections": [],
+  "tags": [
+    "샘플",
+    "공모전",
+    "청소년"
+  ],
+  "isOriginal": false,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}
