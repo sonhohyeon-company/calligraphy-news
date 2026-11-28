@@ -1,6 +1,6 @@
 {
   "id": "05e545e4-1f5f-49c4-b3ec-f26c0cb8e688",
-  "revisionId": "3a91f896-fda6-4cd1-bb3c-bd3f53acc07d",
+  "revisionId": "4fa48981-ceee-410b-b65b-b311a1c88bdd",
   "slug": "20261128-fhgcf8",
   "title": "[기록] 2024 韓·中 국제 청목캘리그라피 공모전 수상자… 대상 박근남",
   "subtitle": "",
@@ -87,6 +87,60 @@
             "text": "갤러리에 실린 수상자는 이 9명이다. 공모전 일정과 다른 상의 수상자는 갤러리에 나와 있지 않다."
           }
         ]
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "1322f3fd-ec35-451f-aed4-d4d600ed1546"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "9cfdeba2-05e5-47fb-8cd7-2f5410f86056"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "bb8a57ac-b9fb-4c8a-8cab-635d360907a8"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "9242c0ac-0723-4e7e-a76a-8d3a64748265"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "1924fcc0-c097-4130-9753-34d67efafa09"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "6a1edade-c49b-4bba-a5d3-33cce3e938e5"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "594679b0-94f1-46da-bd44-19f18b5c16e2"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "7f2707ec-bdf3-4902-bc69-a0b62d78d7cf"
+        }
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "41ba8779-10f0-452f-8c28-cdefbcfd22b3"
+        }
       }
     ]
   },
@@ -95,9 +149,309 @@
   "type": "news",
   "authorSlug": "kim-sangdon",
   "publishedAt": "2026-11-28T14:05:09.488+00:00",
-  "modifiedAt": "2026-11-28T14:05:09.488+00:00",
-  "image": null,
-  "photos": [],
+  "modifiedAt": "2026-11-28T14:36:13.260Z",
+  "image": {
+    "id": "1322f3fd-ec35-451f-aed4-d4d600ed1546",
+    "alt": "2024 韓·中 국제 청목캘리그라피 공모전 대상 수상작, 세로로 길게 내려 쓴 붓글씨 캘리그라피 작품",
+    "caption": "대상 박근남 수상작",
+    "credit": "(사)한국청목캘리그라피예술협회 제공",
+    "artworkTitle": "",
+    "artist": "박근남",
+    "source": "협회 누리집 2024 수상작 갤러리",
+    "transcription": "",
+    "scriptStyle": "",
+    "materials": "",
+    "thumb": {
+      "src": "/media/08a98a27a06e830f4ba60d96b06af66b5a4477672228e915db1b7a58410ce660.jpg",
+      "width": 242,
+      "height": 480,
+      "bytes": 14272
+    },
+    "body": {
+      "src": "/media/63f4108912f7c9b478078ab5eb48535514fa43d72bda6210680ee254243859c5.jpg",
+      "width": 646,
+      "height": 1280,
+      "bytes": 63627
+    },
+    "large": {
+      "src": "/media/b53d4c47c54894e47f84b6747bdbab2c521d965967745eb5c6c69f6e77bad02c.jpg",
+      "width": 969,
+      "height": 1920,
+      "bytes": 115361
+    }
+  },
+  "photos": [
+    {
+      "id": "1322f3fd-ec35-451f-aed4-d4d600ed1546",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 대상 수상작, 세로로 길게 내려 쓴 붓글씨 캘리그라피 작품",
+      "caption": "대상 박근남 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "박근남",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/08a98a27a06e830f4ba60d96b06af66b5a4477672228e915db1b7a58410ce660.jpg",
+        "width": 242,
+        "height": 480,
+        "bytes": 14272
+      },
+      "body": {
+        "src": "/media/63f4108912f7c9b478078ab5eb48535514fa43d72bda6210680ee254243859c5.jpg",
+        "width": 646,
+        "height": 1280,
+        "bytes": 63627
+      },
+      "large": {
+        "src": "/media/b53d4c47c54894e47f84b6747bdbab2c521d965967745eb5c6c69f6e77bad02c.jpg",
+        "width": 969,
+        "height": 1920,
+        "bytes": 115361
+      }
+    },
+    {
+      "id": "9cfdeba2-05e5-47fb-8cd7-2f5410f86056",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 금상 수상작, 회색 원과 먹 번짐이 있는 붓글씨 캘리그라피 작품",
+      "caption": "금상 정미라 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "정미라",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/b425dcc3b495fd328d52d1d5f5a384da7eb99990dcd25d15da2af43bfd950a31.jpg",
+        "width": 480,
+        "height": 415,
+        "bytes": 40350
+      },
+      "body": {
+        "src": "/media/f9080747d487f61ea2939fa33c02b9db9f5deaafb98daa038957a0388ace7160.jpg",
+        "width": 1280,
+        "height": 1106,
+        "bytes": 180650
+      },
+      "large": {
+        "src": "/media/0da2d23301d7b9a05d27862b58e8fc5398bbb288a62cb8510cb22c5291c6d00c.jpg",
+        "width": 1920,
+        "height": 1659,
+        "bytes": 314428
+      }
+    },
+    {
+      "id": "bb8a57ac-b9fb-4c8a-8cab-635d360907a8",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 은상 수상작, 굵은 붓획으로 세로로 쓴 캘리그라피 작품",
+      "caption": "은상 박혜정 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "박혜정",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/3dbf2377d5f4dd98f55016c9fb78a65e04f3167726d7475a46e739a7af317b78.jpg",
+        "width": 237,
+        "height": 480,
+        "bytes": 11671
+      },
+      "body": {
+        "src": "/media/a672e95a5cfc0668f0c64192eb4a62524d3c7a57c5e738578aa74a8a13d67d9f.jpg",
+        "width": 631,
+        "height": 1280,
+        "bytes": 50742
+      },
+      "large": {
+        "src": "/media/2fd04c4a7a003542353670a19203775b3799dc3180753e124cf014dc5c70e8dc.jpg",
+        "width": 947,
+        "height": 1920,
+        "bytes": 90497
+      }
+    },
+    {
+      "id": "9242c0ac-0723-4e7e-a76a-8d3a64748265",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 은상 수상작, 아래에 그릇 그림이 있는 세로 붓글씨 캘리그라피 작품",
+      "caption": "은상 정서윤 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "정서윤",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/bd69e13bbbc95cb7560bb8ca9592d9a92d302784bc9ad12984a6b4ccb387cbbc.jpg",
+        "width": 244,
+        "height": 480,
+        "bytes": 12474
+      },
+      "body": {
+        "src": "/media/61ed512da51b10ae320cb24513869c1ae6fdb3d22bcfb1aaf17b175c3867b4dd.jpg",
+        "width": 650,
+        "height": 1280,
+        "bytes": 51488
+      },
+      "large": {
+        "src": "/media/ce2e6ef30c32e95e5a5dfa8aa6a94000ede98880bc62edc3693c20d4080bcf65.jpg",
+        "width": 975,
+        "height": 1920,
+        "bytes": 92381
+      }
+    },
+    {
+      "id": "1924fcc0-c097-4130-9753-34d67efafa09",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 동상 수상작, 긴 세로 획이 중심인 붓글씨 캘리그라피 작품",
+      "caption": "동상 정재천 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "정재천",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/05e86d8699f187fbad75fb3d1e58a649db9a95b2bf9bcef0187b2336737f48f3.jpg",
+        "width": 233,
+        "height": 480,
+        "bytes": 11501
+      },
+      "body": {
+        "src": "/media/93c107f831b6077cd4ef1c3fa4c994b3ab1de529a688d170ddd078ee9e243d40.jpg",
+        "width": 621,
+        "height": 1280,
+        "bytes": 56181
+      },
+      "large": {
+        "src": "/media/6e15b3644e4181bd8b7ab7e1a9345d54f44a8cc7ef3b7b1ae383a8960723e546.jpg",
+        "width": 932,
+        "height": 1920,
+        "bytes": 107965
+      }
+    },
+    {
+      "id": "6a1edade-c49b-4bba-a5d3-33cce3e938e5",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 동상 수상작, 꽃가지 그림과 함께 쓴 붓글씨 캘리그라피 작품",
+      "caption": "동상 양보경 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "양보경",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/7065821090c53b28ffd93d92862f590273a8c2e129ce9cd021e3e71c78156833.jpg",
+        "width": 450,
+        "height": 480,
+        "bytes": 32249
+      },
+      "body": {
+        "src": "/media/962ae05bc098db4398f05b6449ca7659db44a7022e7b508960d2b292a61e0beb.jpg",
+        "width": 1200,
+        "height": 1280,
+        "bytes": 136472
+      },
+      "large": {
+        "src": "/media/bedc02e0e4b7cf86b11ecc8962a8092823b348bb737c79d6494af82ee309449d.jpg",
+        "width": 1800,
+        "height": 1920,
+        "bytes": 229957
+      }
+    },
+    {
+      "id": "594679b0-94f1-46da-bd44-19f18b5c16e2",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 동상 수상작, 보라색 점 그림과 함께 세로로 쓴 붓글씨 캘리그라피 작품",
+      "caption": "동상 김향순 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "김향순",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/1b46ffe244e26cae2c1800b234d1f8799199785e287111cb5542329cf28cc076.jpg",
+        "width": 246,
+        "height": 480,
+        "bytes": 15196
+      },
+      "body": {
+        "src": "/media/9e117e030f7df22a3f1f648aa8e928b280f99b54680ac45cd5dd8c04fa1f0048.jpg",
+        "width": 657,
+        "height": 1280,
+        "bytes": 64012
+      },
+      "large": {
+        "src": "/media/e178c8fecfd85bda86bc0e76487217506cd93dc30b989ed976c7d153b7e23bba.jpg",
+        "width": 986,
+        "height": 1920,
+        "bytes": 114183
+      }
+    },
+    {
+      "id": "7f2707ec-bdf3-4902-bc69-a0b62d78d7cf",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 동상 수상작, 푸른 획이 들어간 가로 붓글씨 캘리그라피 작품",
+      "caption": "동상 김재희 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "김재희",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/bbc2904058e26c21c00cedea05ecde0068e366eb4fe981631ea102d4cc82584c.jpg",
+        "width": 480,
+        "height": 244,
+        "bytes": 13946
+      },
+      "body": {
+        "src": "/media/145b5ca975eadd75b450c9d025db5c9c81d0994bfc941457d6bcce9d1f9e56fd.jpg",
+        "width": 1280,
+        "height": 651,
+        "bytes": 54887
+      },
+      "large": {
+        "src": "/media/667530eb95fafb11230a5303ec478809287dffc5e7acfe41b7ab3ca7c94b080c.jpg",
+        "width": 1920,
+        "height": 976,
+        "bytes": 94277
+      }
+    },
+    {
+      "id": "41ba8779-10f0-452f-8c28-cdefbcfd22b3",
+      "alt": "2024 韓·中 국제 청목캘리그라피 공모전 동상 수상작, 푸른 물결 위에 가로로 쓴 붓글씨 캘리그라피 작품",
+      "caption": "동상 김순숙 수상작",
+      "credit": "(사)한국청목캘리그라피예술협회 제공",
+      "artworkTitle": "",
+      "artist": "김순숙",
+      "source": "협회 누리집 2024 수상작 갤러리",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/7e6409c6636b59c5d603d29df3fc807819fefa75bd136723736b1e69c5f065ea.jpg",
+        "width": 480,
+        "height": 316,
+        "bytes": 20955
+      },
+      "body": {
+        "src": "/media/b954da132f5553b9ce564cb4fe0d3446ec2f95defa68ebaf9d9f66e48e9b579b.jpg",
+        "width": 1280,
+        "height": 843,
+        "bytes": 84983
+      },
+      "large": {
+        "src": "/media/ed63cc8230968cb7657f0ee77fec3389148188f027e8b58475d5d963093f288f.jpg",
+        "width": 1920,
+        "height": 1264,
+        "bytes": 149357
+      }
+    }
+  ],
   "sources": [
     {
       "name": "(사)한국청목캘리그라피예술협회 누리집 수상작 갤러리: 2024 韓·中 국제 청목캘리그라피 공모전",
