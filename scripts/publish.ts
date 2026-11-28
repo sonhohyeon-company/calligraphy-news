@@ -52,6 +52,8 @@ type ReleaseManifest = { releaseId: string; generatedAt: string; articles: { id:
 const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a)
 
 class PublishError extends Error {}
+/** 사진 게재 권한 문제: 이전 공개본을 그대로 두지 않고 발행을 멈춘다 (권리 문제는 안전한 쪽으로) */
+class RightsError extends PublishError {}
 
 function db(): SupabaseClient {
   if (!SUPABASE_URL || !SERVICE_KEY) throw new PublishError('발행 작업 설정 오류: Supabase 주소 또는 서비스 키가 없습니다.')
@@ -267,6 +269,10 @@ async function buildRelease(sb: SupabaseClient, jobs: Job[], releaseId: string) 
       const cat = rev.category_id ? catById.get(rev.category_id) : undefined
       const author = rev.author_id ? authorById.get(rev.author_id) : undefined
       if (!cat || !author) throw new PublishError('분류 또는 작성자가 없습니다.')
+      const unconfirmed = (rev.photos ?? []).filter((p) => (media.get(p.mediaId)?.rights_status ?? 'unknown') === 'unknown')
+      if (unconfirmed.length) {
+        throw new RightsError(`공개 기사 ‘${rev.title}’의 사진 ${unconfirmed.length}장이 게재 권한 ‘확인 안 됨’이라 발행을 멈췄습니다. 그 기사에서 사진을 빼거나 기사를 내린 뒤, 또는 권한을 확인한 뒤 다시 발행하세요.`)
+      }
       let built: PublicArticle
       try {
         built = revisionToPublic({ articleId, slug: t.slug, revision: rev, media, categorySlug: cat.slug, authorSlug: author.slug, publishedAt: t.publishedAt, modifiedAt: t.modifiedAt })
@@ -282,6 +288,8 @@ async function buildRelease(sb: SupabaseClient, jobs: Job[], releaseId: string) 
       articles.push(built)
       keys.forEach((k) => usedKeys.add(k))
     } catch (e) {
+      // 권리 문제는 이전 공개본(그 사진이 들어 있는 판)을 유지하지 않고 묶음 전체를 멈춘다 (발행 기록에 사유가 남는다)
+      if (e instanceof RightsError) throw e
       const reason = `기사 ‘${rev?.title ?? articleId}’ 검증 실패: ${e instanceof Error ? e.message : String(e)}`
       const job = latest.get(articleId)
       const pj = job ? plannedJobs.findIndex((p) => p.jobId === job.id) : -1
