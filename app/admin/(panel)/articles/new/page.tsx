@@ -1,6 +1,7 @@
 import { PRESETS } from '@/lib/admin/presets'
 import { AdminTitle, Notice } from '@/components/admin/ui'
 import { createArticle } from '../../../actions'
+import { PresetButton } from '@/components/admin/PresetButton'
 
 // 새 기사 쓰기: 형식을 고르면 분류(메뉴)·유형·작성자가 정해진 작성 화면이 바로 열린다 (작성 화면에서는 바꾸지 않는다).
 // 칸마다 독자 화면에 실리는 모습을 작은 지면 그림(유형별)으로 보여 준다
@@ -114,10 +115,8 @@ export default async function NewArticle({ searchParams }: { searchParams: Promi
         {PRESETS.map((p) => {
           const x = ART[p.type]!
           return (
-            <button
+            <PresetButton
               key={p.key}
-              type="submit"
-              name="preset"
               value={p.key}
               className="group card flex flex-col overflow-hidden text-left transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-indigo hover:shadow-[0_0_0_1px_var(--color-indigo),0_12px_28px_-12px_rgb(29_40_71/0.35)] focus-visible:border-indigo motion-reduce:hover:translate-y-0"
             >
@@ -140,7 +139,7 @@ export default async function NewArticle({ searchParams }: { searchParams: Promi
                   ))}
                 </span>
               </span>
-            </button>
+            </PresetButton>
           )
         })}
       </form>
