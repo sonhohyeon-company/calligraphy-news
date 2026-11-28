@@ -5,6 +5,7 @@ import { ArticleRow, JsonLd, PageTitle, Seal } from '@/components/public/parts'
 import { getAuthor, getAuthors, getCategories, getSite, getSummaries } from '@/lib/content/load'
 import { absoluteUrl } from '@/lib/env'
 import { pageMetadata } from '@/lib/seo/metadata'
+import { truncateText } from '@/lib/content/body'
 import { personLd } from '@/lib/seo/structured-data'
 
 export const dynamicParams = false
@@ -17,7 +18,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = getAuthor((await params).slug)
   if (!a) return {}
-  return pageMetadata(getSite(), { title: `${a.name} ${a.title}`.trim(), description: a.bio || `${getSite().name} ${a.name}${a.title ? ` ${a.title}` : ''}가 쓴 기사를 최신순으로 모았습니다.`, path: `/authors/${a.slug}` })
+  return pageMetadata(getSite(), { title: `${a.name} ${a.title}`.trim(), description: a.bio ? truncateText(a.bio, 150) : `${getSite().name} ${a.name}${a.title ? ` ${a.title}` : ''}가 쓴 기사를 최신순으로 모았습니다.`, path: `/authors/${a.slug}` })
 }
 
 export default async function AuthorPage({ params }: Props) {

@@ -5,7 +5,7 @@ import type { ArticleType } from '../content/schema'
 export const PRESETS = [
   { key: 'exhibition', cat: 'exhibitions', type: 'exhibition', label: '전시·행사 안내', help: '전시·행사의 기간과 장소가 일정표에 실립니다' },
   { key: 'exhibition-news', cat: 'exhibitions', type: 'news', label: '전시·행사 소식', help: '행사 결과, 현장 소식, 전시 리뷰' },
-  { key: 'contest', cat: 'contests', type: 'contest', label: '공모전 모집', help: '접수 기간이 일정표와 D-day 로 나옵니다' },
+  { key: 'contest', cat: 'contests', type: 'contest', label: '공모전 모집', help: '접수 기간이 일정표와 D-day로 나옵니다' },
   { key: 'contest-news', cat: 'contests', type: 'news', label: '공모전 결과·소식', help: '수상작 발표, 심사 소식, 출품 안내' },
   { key: 'interview', cat: 'artists', type: 'interview', label: '작가 인터뷰', help: '질문과 답으로 작가를 소개합니다' },
   { key: 'artwork', cat: 'artists', type: 'artwork', label: '작품 해설', help: '작품 한 점을 크게, 석문과 작품 정보를 함께' },

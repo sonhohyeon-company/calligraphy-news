@@ -1,5 +1,6 @@
 import { requireEditorPage } from '@/lib/security/auth'
 import type { MediaRow } from '@/lib/admin/revision'
+import { allRows } from '@/lib/admin/batch'
 import { AdminTitle } from '@/components/admin/ui'
 import { MediaLibrary } from '@/components/admin/MediaLibrary'
 
@@ -11,13 +12,13 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   let query = supabase.from('media').select('*').order('created_at', { ascending: false }).limit(200)
   const term = q?.trim().replace(/[%,()]/g, '')
   if (term) query = query.or(`original_name.ilike.%${term}%,caption.ilike.%${term}%,artwork_title.ilike.%${term}%,artist.ilike.%${term}%`)
-  const [{ data: media }, { data: revs }] = await Promise.all([
+  const [{ data: media }, revs] = await Promise.all([
     query,
-    // ponytail: 사용처를 전체 리비전에서 세는 단순 방식. 기사 수천 건이면 DB 함수로 옮긴다.
-    supabase.from('article_revisions').select('article_id, representative_media_id, photos'),
+    // ponytail: 사용처를 전체 리비전에서 세는 단순 방식(1000행씩 끝까지). 기사 수천 건이면 DB 함수로 옮긴다.
+    allRows((from, to) => supabase.from('article_revisions').select('article_id, representative_media_id, photos').order('id').range(from, to)),
   ])
   const usage = new Map<string, Set<string>>()
-  for (const r of revs ?? []) {
+  for (const r of revs) {
     const ids = [r.representative_media_id, ...((r.photos ?? []) as { mediaId: string }[]).map((p) => p.mediaId)].filter(Boolean) as string[]
     for (const id of ids) usage.set(id, (usage.get(id) ?? new Set()).add(r.article_id))
   }

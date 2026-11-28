@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { requestSettingsRelease, saveSettings } from '@/app/admin/actions'
+import { OFFLINE_SAVE } from '@/lib/admin/errors'
 import type { Site } from '@/lib/content/schema'
 
 const PAGE_LABELS: [keyof Site['pages'], string, string][] = [
@@ -21,6 +22,8 @@ export function SettingsForm({ initial, version, canEdit, section }: { initial: 
   const [ver, setVer] = useState(version)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const [regConfirmed, setRegConfirmed] = useState(initial.registration.status === 'registered')
+  // 공식 SNS 주소는 적은 그대로(빈 줄 포함) 두고 저장할 때 줄로 나눈다. 바로 나누면 Enter 로 새 줄을 못 연다
+  const [sameAs, setSameAs] = useState(initial.sameAs.join('\n'))
   const [pending, start] = useTransition()
   const set = <K extends keyof Site>(k: K, v: Site[K]) => setSite((s) => ({ ...s, [k]: v }))
   const registered = site.registration.status === 'registered'
@@ -31,17 +34,23 @@ export function SettingsForm({ initial, version, canEdit, section }: { initial: 
       if (section === 'registration' && registered && (!regConfirmed || !site.registration.number.trim() || !site.registration.registeredAt)) {
         return setMsg({ tone: 'error', text: '‘등록 완료’로 바꾸려면 등록번호·등록일을 입력하고 등록증을 직접 확인했다고 체크하세요.' })
       }
-      const r = await saveSettings(site, ver)
-      if (!r.ok) return setMsg({ tone: 'error', text: r.message })
-      setVer(r.version)
-      const p = await requestSettingsRelease(crypto.randomUUID())
-      setMsg(
-        !p.ok
-          ? { tone: 'error', text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.message}` }
-          : p.triggered
-            ? { tone: 'ok', text: '저장했습니다. 몇 분 뒤 독자 화면에서 확인하세요.' }
-            : { tone: 'error', text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.triggerMessage}` },
-      )
+      let saved = false
+      try {
+        const r = await saveSettings({ ...site, sameAs: sameAs.split('\n').map((x) => x.trim()).filter(Boolean) }, ver)
+        if (!r.ok) return setMsg({ tone: 'error', text: r.message })
+        saved = true
+        setVer(r.version)
+        const p = await requestSettingsRelease(crypto.randomUUID())
+        setMsg(
+          !p.ok
+            ? { tone: 'error', text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.message}` }
+            : p.triggered
+              ? { tone: 'ok', text: '저장했습니다. 몇 분 뒤 독자 화면에서 확인하세요.' }
+              : { tone: 'error', text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.triggerMessage}` },
+        )
+      } catch {
+        setMsg({ tone: 'error', text: saved ? '저장했습니다. 연결이 끊겨 독자 화면에 반영하지 못했습니다. 잠시 뒤 다시 저장하세요.' : OFFLINE_SAVE })
+      }
     })
 
   const text = (label: string, k: keyof Site, hint?: string, type = 'text') => (
@@ -167,7 +176,7 @@ export function SettingsForm({ initial, version, canEdit, section }: { initial: 
               </div>
               <div>
                 <label htmlFor="s-sameas" className="label">공식 SNS·채널 주소 (한 줄에 하나, https 만, 승인된 것만)</label>
-                <textarea id="s-sameas" className="input" rows={3} disabled={!canEdit} value={site.sameAs.join('\n')} onChange={(e) => set('sameAs', e.target.value.split('\n').map((x) => x.trim()).filter(Boolean))} />
+                <textarea id="s-sameas" className="input" rows={3} disabled={!canEdit} value={sameAs} onChange={(e) => setSameAs(e.target.value)} />
               </div>
             </div>
           </details>

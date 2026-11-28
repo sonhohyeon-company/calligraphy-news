@@ -1,33 +1,45 @@
 import Link from 'next/link'
 import { requireEditorPage } from '@/lib/security/auth'
-import { formatDateTime, formatDateWithWeekday, formatPlainDate, kstDateString } from '@/lib/dates'
+import { formatDateTime, formatDateWithWeekday, formatPlainDate, kstDateString, kstWeekStart } from '@/lib/dates'
 import { dday } from '@/lib/contest'
 import { LEGAL_MIN_RATIO, weeklyReport } from '@/lib/publishing/weekly'
 import { Icon } from '@/components/admin/Icon'
 import { FrontPageEditor } from '@/components/admin/FrontPageEditor'
 import { loadHomeChoices } from '@/lib/admin/home'
+import { allRows, inChunks } from '@/lib/admin/batch'
 
 // 편집국 첫 화면: 알림 → 숫자 → 최근 발행한 기사·다가오는 일정 → 신문 1면(눌러서 바로 바꾸기)
 
 export default async function Dashboard() {
   const { supabase, editor } = await requireEditorPage()
-  const home = await loadHomeChoices(supabase)
-  const [articlesRes, jobsRes] = await Promise.all([
+  const now = new Date()
+  // 공모전·전시 기사(내린 기사 제외)의 초안 일정
+  const loadEvents = async () => {
+    const arts = await allRows((from, to) => supabase.from('admin_articles').select('id, draft_revision_id').in('article_type', ['contest', 'exhibition']).not('visibility', 'in', '(withdrawn,trashed)').order('id').range(from, to))
+    const revs = await inChunks(arts.map((a) => a.draft_revision_id), (ids) => supabase.from('article_revisions').select('id, title, article_type, event').in('id', ids))
+    return { arts, revs }
+  }
+  // 모두 한꺼번에 묻는다. 전체 기사를 훑지 않고 숫자·이번 주·최근 6건만 따로 가져온다 (마지막 발행 상태는 최근 6건만 계산)
+  const [home, publishedRes, weekRes, recentRes, jobsRes, events] = await Promise.all([
+    loadHomeChoices(supabase),
+    supabase.from('admin_articles').select('id', { count: 'exact', head: true }).eq('visibility', 'public'),
     supabase
       .from('admin_articles')
-      .select('id, title, slug, visibility, article_type, draft_revision_id, updated_at, first_published_at, published_title, published_is_original, published_original_basis, has_unpublished_changes, last_job_status')
+      .select('id, title, visibility, first_published_at, published_title, published_is_original, published_original_basis')
       .neq('visibility', 'trashed')
-      .order('updated_at', { ascending: false }),
+      .gte('first_published_at', kstWeekStart(now).toISOString()),
+    supabase.from('admin_articles').select('id, title, first_published_at, last_job_status').eq('visibility', 'public').not('first_published_at', 'is', null).order('first_published_at', { ascending: false }).limit(6),
     supabase.from('release_jobs').select('id, status').order('created_at', { ascending: false }).limit(50),
+    loadEvents(),
   ])
-  if (articlesRes.error) throw articlesRes.error
-  const articles = articlesRes.data ?? []
+  const queryError = publishedRes.error ?? weekRes.error ?? recentRes.error
+  if (queryError) throw queryError
   const jobs = jobsRes.data ?? []
-  const published = articles.filter((a) => a.visibility === 'public').length
+  const published = publishedRes.count ?? 0
   const failed = jobs.filter((j) => j.status === 'failed')
   const running = jobs.filter((j) => ['queued', 'building', 'deploying'].includes(j.status))
   const weeks = weeklyReport(
-    articles.map((a) => ({
+    (weekRes.data ?? []).map((a) => ({
       id: a.id,
       title: a.published_title ?? a.title,
       firstPublishedAt: a.first_published_at,
@@ -36,6 +48,7 @@ export default async function Dashboard() {
       originalBasis: a.published_original_basis,
     })),
     1,
+    now,
   )
   const thisWeek = weeks[0]!
 
@@ -45,14 +58,13 @@ export default async function Dashboard() {
   if (running.length) notices.push({ tone: 'warn', text: `발행 중 ${running.length}건`, href: '/admin/releases', action: '진행 상황' })
   if (thisWeek.ratio !== null && thisWeek.ratio < LEGAL_MIN_RATIO) notices.push({ tone: 'error', text: `이번 주 자체 기사 비율 ${Math.round(thisWeek.ratio * 100)}% — 기준 30%보다 낮습니다.`, href: '/admin/articles', action: '기사 보기' })
   // 최근 발행한 기사: 눌러서 바로 고친다
-  const recent = articles.filter((a) => a.visibility === 'public' && a.first_published_at).sort((p, q) => q.first_published_at!.localeCompare(p.first_published_at!)).slice(0, 6)
+  const recent = recentRes.data ?? []
 
   // 다가오는 공모전·전시 (오늘 이후 끝나는 것, 마감·개막이 가까운 순)
-  const eventIds = articles.filter((a) => (a.article_type === 'contest' || a.article_type === 'exhibition') && a.visibility !== 'withdrawn').map((a) => a.draft_revision_id)
-  const { data: evRevs } = eventIds.length ? await supabase.from('article_revisions').select('id, title, article_type, event').in('id', eventIds) : { data: [] }
+  const articleByRev = new Map(events.arts.map((a) => [a.draft_revision_id as string, a.id as string]))
   const today = kstDateString()
-  const upcoming = (evRevs ?? [])
-    .map((r) => ({ r, a: articles.find((a) => a.draft_revision_id === r.id)!, e: r.event as { name?: string; startDate?: string; endDate?: string } | null }))
+  const upcoming = events.revs
+    .map((r) => ({ r, articleId: articleByRev.get(r.id)!, e: r.event as { name?: string; startDate?: string; endDate?: string } | null }))
     .filter((x) => x.e && (x.e.endDate || x.e.startDate || '') >= today)
     .map((x) => ({ ...x, key: x.r.article_type === 'contest' ? x.e!.endDate || x.e!.startDate! : (x.e!.startDate || '') > today ? x.e!.startDate! : x.e!.endDate || x.e!.startDate! }))
     .sort((p, q) => p.key.localeCompare(q.key))
@@ -106,7 +118,7 @@ export default async function Dashboard() {
         ))}
       </dl>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div className="space-y-5">
           <section aria-labelledby="recent" className="card overflow-hidden">
             <div className="panel-head">
@@ -139,13 +151,13 @@ export default async function Dashboard() {
               <Link href="/admin/contests" className="more min-h-0">달력 보기</Link>
             </div>
             <ul className="rows">
-              {upcoming.map(({ r, a, e }) => {
+              {upcoming.map(({ r, articleId, e }) => {
                 const d = dday(e!.startDate ?? '', e!.endDate ?? '', r.article_type)
                 return (
                   <li key={r.id} className="row-link row-hover grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-4 px-5 py-3">
                     <span className={`badge justify-center tabular-nums ${d.status === 'open' ? 'badge-open' : 'badge-upcoming'}`}>{d.count ?? (d.status === 'open' ? (r.article_type === 'contest' ? '접수 중' : '전시 중') : d.label)}</span>
                     <div className="min-w-0">
-                      <Link href={`/admin/articles/${a.id}/edit`} className="stretch block truncate font-semibold">{e!.name || r.title}</Link>
+                      <Link href={`/admin/articles/${articleId}/edit`} className="stretch block truncate font-semibold">{e!.name || r.title}</Link>
                       <p className="text-[0.9286rem] text-muted">
                         {r.article_type === 'contest' ? '공모전' : '전시·행사'} · {e!.startDate ? formatPlainDate(e!.startDate) : '시작일 미정'}
                         {e!.endDate && e!.endDate !== e!.startDate ? ` ~ ${formatPlainDate(e!.endDate)}` : ''}

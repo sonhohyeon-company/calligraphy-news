@@ -15,6 +15,12 @@ export function xmlEscape(s: string): string {
 
 export const RSS_LIMIT = 40
 
+/** 가장 늦은 수정 시각 (최신 기사가 아니라 마지막으로 고친 기사 기준, 시각 값으로 비교) */
+export function lastModified(list: Pick<PublicArticle, 'modifiedAt'>[]): Date | undefined {
+  const t = list.reduce((m, a) => Math.max(m, Date.parse(a.modifiedAt)), 0)
+  return t ? new Date(t) : undefined
+}
+
 export function buildRss(site: Site, articles: PublicArticle[], categories: Category[]): string {
   const catName = new Map(categories.map((c) => [c.slug, c.name]))
   const items = articles
@@ -31,7 +37,7 @@ export function buildRss(site: Site, articles: PublicArticle[], categories: Cate
     </item>`
     })
     .join('\n')
-  const last = articles[0]?.modifiedAt
+  const last = lastModified(articles)
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -40,7 +46,7 @@ export function buildRss(site: Site, articles: PublicArticle[], categories: Cate
     <atom:link href="${xmlEscape(absoluteUrl('/rss.xml'))}" rel="self" type="application/rss+xml" />
     <description>${xmlEscape(site.description)}</description>
     <language>ko</language>
-${last ? `    <lastBuildDate>${new Date(last).toUTCString()}</lastBuildDate>\n` : ''}${items}
+${last ? `    <lastBuildDate>${last.toUTCString()}</lastBuildDate>\n` : ''}${items}
   </channel>
 </rss>
 `

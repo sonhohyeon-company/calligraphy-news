@@ -83,7 +83,12 @@
   /* 큰 제목: 굵은 신문 명조 */
   .display { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
   /* 신문 단 나눔: 단 사이 세로 괘선 (PC) */
-  @media (min-width: 64rem) { .col-rules > * + * { border-left: 1px solid var(--color-line); padding-left: 1.5rem; } }
+  /* 단 사이 괘선: 간격(3rem) 한가운데에 선을 긋고, 모든 단의 글 너비를 같게 (첫 단만 넓어지지 않게).
+     선은 줄의 첫 단이 아닌 칸에만: 1면 윗단은 칸에 .col-rule, n단 격자(.col-rules-4 일정·.col-rules-5 분야)는 줄마다 첫 칸을 뺀 칸 */
+  @media (min-width: 64rem) {
+    .col-rules { column-gap: 3rem; }
+    .col-rule, .col-rules-4 > :not(:nth-child(4n + 1)), .col-rules-5 > :not(:nth-child(5n + 1)) { border-left: 1px solid var(--color-line); padding-left: 1.5rem; margin-left: -1.5rem; }
+  }
   .more { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
   /* 꺾쇠(›)는 글자가 아니라 선으로 그려 글줄 가운데에 맞춘다: .more 뒤, .chev(목록 줄 끝), 펼침 칸(details) 끝 */
   .more::after, .chev { content: ''; flex: none; width: 0.4em; height: 0.4em; border-right: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor; transform: rotate(-45deg); }
@@ -197,7 +202,8 @@ dialog::backdrop { background: rgb(10 10 10 / 0.86); }
 html:has(dialog[open]) { overflow: hidden; }
 
 @media print {
-  header nav, .no-print, footer { display: none !important; }
+  /* 사이트 판권(body 바로 아래 footer)만 숨긴다. 기사 끝 footer(출처·정정·이해관계)는 인쇄에 남긴다 */
+  header nav, .no-print, body > footer { display: none !important; }
 }
 
 /* 기사 본문 편집기 (SunEditor): 편집국 색·글꼴, 본문은 독자 화면과 비슷한 크기. 레이어 밖에 둬야 SunEditor 기본 CSS 를 이긴다 */

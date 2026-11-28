@@ -25,14 +25,22 @@ export default async function EditArticle({ params }: { params: Promise<{ id: st
     )
   }
   const revIds = [article.draft_revision_id, article.published_revision_id].filter(Boolean)
-  const [{ data: revs }, { data: categories }, { data: authors }, { data: settings }, { data: others }, { data: job }] = await Promise.all([
+  const [{ data: revs }, { data: categories }, { data: authors }, { data: settings }, { data: others }, { data: lastJob }, { data: lastPublic }, { data: otherRevs }] = await Promise.all([
     supabase.from('article_revisions').select('*').in('id', revIds),
     supabase.from('categories').select('id, name, slug').order('sort_order'),
     supabase.from('authors').select('id, public_name, active').order('public_name'),
     supabase.from('site_settings').select('data').eq('id', 1).single(),
     supabase.from('admin_articles').select('id, published_title').neq('id', id).not('published_title', 'is', null),
-    supabase.from('release_jobs').select('id, status').eq('article_id', id).in('status', ['queued', 'building', 'deploying', 'failed']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    // 가장 최근 작업 하나만 본다 (예전 실패 뒤에 성공한 발행이 있으면 실패 안내를 띄우지 않는다)
+    supabase.from('release_jobs').select('id, status, error_summary').eq('article_id', id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    // 내린 기사도 독자에게 공개됐던 정정 기록은 지울 수 없게: 마지막으로 공개된 판
+    article.published_revision_id || !article.first_published_at
+      ? Promise.resolve({ data: null })
+      : supabase.from('release_jobs').select('revision_id').eq('article_id', id).eq('status', 'verified').eq('target_visibility', 'public').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    // 다른 공개 기사의 검색 설명(중복 점검용): 본문 전체 대신 필요한 칸만, id 목록 없이 바로
+    supabase.from('articles').select('id, published:article_revisions!articles_published_fk(seo_description, summary)').eq('visibility', 'public').neq('id', id),
   ])
+  const job = lastJob && ['queued', 'building', 'deploying', 'failed'].includes(lastJob.status) ? { id: lastJob.id, status: lastJob.status, error: lastJob.error_summary } : null
   const draftRev = (revs ?? []).find((r) => r.id === article.draft_revision_id) as RevisionRow | undefined
   if (!draftRev) notFound()
   const pubRev = (revs ?? []).find((r) => r.id === article.published_revision_id) as RevisionRow | undefined
@@ -40,15 +48,13 @@ export default async function EditArticle({ params }: { params: Promise<{ id: st
   const mediaIds = [...new Set(draft.photos.map((p) => p.mediaId))]
   const { data: media } = mediaIds.length ? await supabase.from('media').select('*').in('id', mediaIds) : { data: [] }
   const siteName = ((settings?.data as { name?: string })?.name) || DEFAULT_SITE.name
-  // 다른 공개 기사의 검색 설명(중복 점검용)
-  const otherIds = (others ?? []).map((o) => o.id)
-  const { data: otherRevs } = otherIds.length
-    ? await supabase.from('articles').select('published:article_revisions!articles_published_fk(seo_description, summary, body_json)').in('id', otherIds)
-    : { data: [] }
   const otherDescriptions = (otherRevs ?? [])
-    .map((o) => (o as unknown as { published: { seo_description: string; summary: string; body_json: unknown } | null }).published)
-    .filter((p): p is { seo_description: string; summary: string; body_json: unknown } => Boolean(p))
-    .map((p) => seoDescriptionDefault({ seoDescription: p.seo_description, summary: p.summary, body: p.body_json }))
+    .map((o) => (o as unknown as { published: { seo_description: string; summary: string } | null }).published)
+    .filter((p): p is { seo_description: string; summary: string } => Boolean(p && (p.seo_description || p.summary)))
+    .map((p) => seoDescriptionDefault({ seoDescription: p.seo_description, summary: p.summary, body: null }))
+  const lastPublicRevId = (lastPublic as { revision_id?: string } | null)?.revision_id
+  const { data: lastPublicRev } = lastPublicRevId ? await supabase.from('article_revisions').select('corrections').eq('id', lastPublicRevId).maybeSingle() : { data: null }
+  const lockedCorrections = (pubRev?.corrections ?? (lastPublicRev?.corrections as unknown[] | undefined) ?? []).length
 
   return (
     <div>
@@ -62,7 +68,7 @@ export default async function EditArticle({ params }: { params: Promise<{ id: st
           firstPublishedAt: article.first_published_at,
           publishedRevisionId: article.published_revision_id,
           draft,
-          lockedCorrections: pubRev?.corrections?.length ?? 0,
+          lockedCorrections,
           categories: categories ?? [],
           authors: (authors ?? []).filter((a) => a.active || a.id === draft.authorId).map((a) => ({ id: a.id, name: a.public_name })),
           media: (media ?? []) as MediaRow[],
@@ -70,7 +76,7 @@ export default async function EditArticle({ params }: { params: Promise<{ id: st
           siteUrl: SITE_URL,
           otherTitles: (others ?? []).map((o) => o.published_title as string),
           otherDescriptions,
-          activeJob: job ?? null,
+          activeJob: job,
           updatedAt: draftRev.updated_at,
         }}
       />

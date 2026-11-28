@@ -30,10 +30,10 @@ async function masthead() {
   mastheadCache ??= dataUri(await sharp(path.join(process.cwd(), 'public/brand/masthead.webp')).png().toBuffer(), 'image/png')
   return mastheadCache
 }
-/** 공개 사진(/media/*.webp)을 카드 칸 크기로 줄여 JPEG 로 */
+/** 공개 사진(/media/*.webp, 샘플 빌드는 /media/_samples/*)을 카드 칸 크기로 줄여 JPEG 로 */
 async function photo(src: string, w: number, h: number, fit: 'cover' | 'inside') {
   const file = path.join(process.cwd(), 'public', src)
-  if (!/^\/media\/[a-f0-9]{64}\.(webp|jpg|png)$/.test(src) || !fs.existsSync(file)) return null
+  if (!/^\/media\/(?:_samples\/)?[a-f0-9]{64}\.(webp|jpg|png)$/.test(src) || !fs.existsSync(file)) return null
   const buf = await sharp(file).resize({ width: w, height: h, fit, withoutEnlargement: fit === 'inside' }).jpeg({ quality: 86 }).toBuffer()
   const m = await sharp(buf).metadata()
   return { src: dataUri(buf, 'image/jpeg'), width: m.width!, height: m.height! }
@@ -78,22 +78,27 @@ export async function siteCard(site: Site) {
 export async function articleCard(a: PublicArticle, category: Category | null, authorName: string) {
   const PW = 620 // 사진 칸 너비
   const img = a.image
-  const artwork = Boolean(img && (img.artworkTitle || img.transcription))
+  // 작품이거나 세로로 긴 사진(세로 글씨 수상작 등)은 잘라내지 않고 매트 위에 온전히
+  const artwork = Boolean(img && (img.artworkTitle || img.transcription || img.body.height > img.body.width))
   const src = img ? (img.large ?? img.body).src : ''
   const pic = img ? await photo(src, artwork ? PW - 120 : PW, artwork ? H - 120 : H, artwork ? 'inside' : 'cover') : null
   const kicker = category?.name ?? ''
   const title = a.title.length > 58 ? `${a.title.slice(0, 56)}…` : a.title
   const size = pic ? (title.length <= 22 ? 54 : title.length <= 36 ? 46 : 40) : title.length <= 22 ? 72 : title.length <= 40 ? 60 : 50
   const seal = authorName.trim().slice(0, 1)
+  // 한 줄에 들어가는 글자 수(한글 한 글자 ≈ 글자 크기). 이보다 긴 어절(띄어쓰기 없는 긴 낱말)은 잘라 여러 덩어리로
+  const perLine = Math.floor((pic ? W - PW - 116 : W - 192) / size)
   const text = (
     <div style={{ display: 'flex', flex: 1, flexDirection: 'column', padding: pic ? '58px 60px 52px 56px' : '72px 96px 60px', color: INK }}>
       {kicker && <div style={{ display: 'flex', fontSize: 28, color: ACCENT, justifyContent: pic ? 'flex-start' : 'center' }}>{kicker}</div>}
       <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: pic ? 'flex-start' : 'center' }}>
         {/* 어절 단위 줄바꿈: 어절마다 한 덩어리로 (그림 엔진이 keep-all 을 지원하지 않는다) */}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: pic ? 'flex-start' : 'center', fontSize: size, lineHeight: 1.38 }}>
-          {title.split(/\s+/).map((w, i, all) => (
-            <span key={i} style={{ whiteSpace: 'nowrap', marginRight: i < all.length - 1 ? size * 0.28 : 0 }}>{w}</span>
-          ))}
+          {title.split(/\s+/).flatMap((w, i, all) =>
+            (w.match(new RegExp(`.{1,${perLine}}`, 'gu')) ?? [w]).map((part, j, parts) => (
+              <span key={`${i}-${j}`} style={{ whiteSpace: 'nowrap', marginRight: i < all.length - 1 && j === parts.length - 1 ? size * 0.28 : 0 }}>{part}</span>
+            )),
+          )}
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: `3px solid ${INK}`, paddingTop: 22 }}>

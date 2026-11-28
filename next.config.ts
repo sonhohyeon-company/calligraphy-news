@@ -43,6 +43,8 @@ const config: NextConfig = {
       { source: '/:path*', headers: [...securityHeaders, ...(indexingAllowed() ? [] : [noindex])] },
       { source: '/admin/:path*', headers: [noindex, { key: 'Cache-Control', value: 'private, no-store' }] },
       { source: '/media/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      // 제호 그림(모든 화면)은 파일 이름이 바뀌지 않으므로 하루 캐시 + 바뀐 뒤 일주일까지는 묵은 것을 보여 주며 새로 받는다
+      { source: '/brand/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
       { source: '/release.json', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
     ]
   },

@@ -6,7 +6,22 @@ import { bodyToText, countInternalLinks, firstParagraphText, sanitizeBody, trunc
 
 const str = (max: number) => z.string().max(max).default('')
 const optDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal('')).default('')
-const httpUrl = z.string().trim().max(2000).refine((v) => v === '' || /^https?:\/\/[^\s]+$/i.test(v), '주소는 http:// 또는 https:// 로 시작해야 합니다.').default('')
+// 주소 칸은 입력 중에도 저장되게 길이만 본다 (형식이 틀려도 제목·본문 저장까지 막히지 않게).
+// 형식은 발행 전 점검(draftChecks)에서 공개 화면과 같은 규칙으로 막는다.
+const httpUrl = z.string().trim().max(2000).default('')
+/** 공개 화면 스키마와 같은 주소 규칙 (http/https 의 올바른 주소) */
+export const isHttpUrl = (v: string) => z.url({ protocol: /^https?$/ }).safeParse(v).success
+
+/** 편집인에게 그대로 보여 줄 입력 오류 (저장 거절 사유) */
+export class InvalidInput extends Error {}
+
+const MAX_TEXT_NODE = 20000
+function longestText(n: unknown): number {
+  const node = n as { text?: unknown; content?: unknown[] } | null
+  if (!node || typeof node !== 'object') return 0
+  const own = typeof node.text === 'string' ? node.text.length : 0
+  return Math.max(own, ...(Array.isArray(node.content) ? node.content.map(longestText) : [0]))
+}
 
 export const photoSchema = z.object({
   mediaId: z.uuid(),
@@ -67,6 +82,8 @@ export type Draft = z.infer<typeof draftSchema>
 /** 저장 직전 정리: 본문 정제, 평문 추출, 사진 목록과 본문 그림 동기화 */
 export function normalizeDraft(input: unknown) {
   const d = draftSchema.parse(input)
+  // 정제 과정에서 긴 문단을 말없이 잘라 저장하지 않게, 먼저 알려 준다
+  if (longestText(d.body) > MAX_TEXT_NODE) throw new InvalidInput('한 문단이 2만 자를 넘어 저장하지 못했습니다. 문단을 나눠 주세요.')
   // 본문에 넣은 사진은 사진 목록에 있어야 한다 (권리·대체텍스트 확인 대상). 목록에 없는 그림은 버린다.
   const ids = new Set(d.photos.map((p) => p.mediaId))
   const stripOrphans = (nodes: BodyNode[]): BodyNode[] =>
@@ -105,6 +122,9 @@ export function draftChecks(d: Draft, ctx: { media: MediaRights; otherTitles?: s
     if (rights === 'unknown') err(`photo-${p.mediaId}`, `사진 ${i + 1}: 게재 권한 확인 상태를 선택하세요.`)
     if (!p.alt.trim()) err(`photo-${p.mediaId}`, `사진 ${i + 1}: 사진 설명(대체텍스트)을 입력하세요. 눈이 불편한 독자에게 읽어 주는 글입니다.`)
   }
+  for (const [i, src] of d.sources.entries()) {
+    if (src.url && !isHttpUrl(src.url)) err('sources', `출처 ${i + 1}의 주소가 올바르지 않습니다. https:// 로 시작하는 전체 주소를 넣어 주세요.`)
+  }
   if (d.isOriginal && d.originalBasis.trim().length < 5) err('originalBasis', '자체 기사로 표시하려면 취재·검증 근거를 적어 주세요.')
   if ((d.type === 'contest' || d.type === 'exhibition') && d.event) {
     if (!d.event.name.trim()) err('event', '행사(공모전) 이름을 입력하세요.')
@@ -112,6 +132,7 @@ export function draftChecks(d: Draft, ctx: { media: MediaRights; otherTitles?: s
     if (d.event.startDate && d.event.endDate && d.event.startDate > d.event.endDate) err('event', '시작일이 종료일보다 늦습니다.')
     if (!d.event.startDate && !d.event.endDate) warn('event', '접수(행사) 기간을 입력하면 일정표에 상태가 표시됩니다.')
     if (!d.event.officialUrl) warn('event', '공식 안내 주소가 없습니다.')
+    else if (!isHttpUrl(d.event.officialUrl)) err('event', '공식 안내 주소가 올바르지 않습니다. https:// 로 시작하는 전체 주소를 넣어 주세요.')
     if (!d.event.checkedAt) warn('event', '정보를 확인한 날짜(확인일)를 입력하세요.')
   }
 

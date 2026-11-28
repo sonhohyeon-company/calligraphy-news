@@ -130,8 +130,12 @@ test('XML 유효성·RSS autodiscovery (T23)', async ({ page, request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
   expect(sitemap).not.toContain('/search')
   expect(sitemap).not.toContain('/admin')
+  // 샘플·시험 운영: 크롤러가 noindex 헤더를 읽을 수 있게 공개 주소는 열어 두고, 편집국·검색만 막는다 (색인 금지는 X-Robots-Tag)
   const robots = await (await request.get('/robots.txt')).text()
-  expect(robots).toContain('Disallow: /') // 샘플·창간 준비 상태 = 전체 차단
+  expect(robots).toContain('Disallow: /admin')
+  expect(robots).not.toMatch(/^Sitemap:/m)
+  const home = await request.get('/')
+  expect(home.headers()['x-robots-tag']).toContain('noindex')
 })
 
 test('없는 주소는 404, 검색 페이지는 noindex (T26)', async ({ request }) => {

@@ -42,10 +42,13 @@ describe.skipIf(!reachable)('발행 실패 시 기존 공개본 유지', () => {
     const { data: job } = await editor.rpc('request_release', { p_article_id: id, p_expected_version: version, p_target: 'public', p_idempotency_key: `fail-${Date.now()}` })
 
     const before = { content: hashDir('content/published'), release: fs.existsSync('public/release.json') ? fs.readFileSync('public/release.json', 'utf8') : null }
-    execFileSync('node_modules/.bin/tsx', ['scripts/publish.ts'], {
-      env: { ...process.env, PUBLISH_MODE: 'local', PUBLISH_VERIFY_URL: 'http://127.0.0.1:9', PUBLISH_VERIFY_TIMEOUT_MS: '1500' },
-      stdio: 'pipe',
-    })
+    // 발행이 실패하면 실행기는 0 이 아닌 종료 코드로 끝난다 (GitHub Actions 에 실패로 보이게)
+    expect(() =>
+      execFileSync('node_modules/.bin/tsx', ['scripts/publish.ts'], {
+        env: { ...process.env, PUBLISH_MODE: 'local', PUBLISH_VERIFY_URL: 'http://127.0.0.1:9', PUBLISH_VERIFY_TIMEOUT_MS: '1500' },
+        stdio: 'pipe',
+      }),
+    ).toThrow()
     expect(hashDir('content/published')).toBe(before.content)
     expect(fs.existsSync('public/release.json') ? fs.readFileSync('public/release.json', 'utf8') : null).toBe(before.release)
 

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { deleteArticlePermanently, restoreArticle } from '@/app/admin/actions'
+import { OFFLINE_ACTION } from '@/lib/admin/errors'
 
 export function TrashActions({ id, slug, title, canDelete }: { id: string; slug: string; title: string; canDelete: boolean }) {
   const router = useRouter()
@@ -14,9 +15,13 @@ export function TrashActions({ id, slug, title, canDelete }: { id: string; slug:
     <div className="lg:min-w-[13rem]">
       <div className="flex flex-wrap gap-1.5 lg:justify-end">
         <button type="button" className="btn btn-sm" aria-label={`복원: ${title}`} disabled={pending} onClick={() => start(async () => {
-          const r = await restoreArticle(id)
-          setMsg(r.ok ? '초안으로 복원했습니다.' : r.message)
-          if (r.ok) router.refresh()
+          try {
+            const r = await restoreArticle(id)
+            setMsg(r.ok ? '초안으로 복원했습니다.' : r.message)
+            if (r.ok) router.refresh()
+          } catch {
+            setMsg(OFFLINE_ACTION)
+          }
         })}>복원</button>
         {canDelete && <button type="button" className="btn btn-sm btn-ghost text-error hover:bg-error-tint" aria-expanded={open} onClick={() => setOpen((v) => !v)}>영구 삭제…</button>}
       </div>
@@ -28,9 +33,13 @@ export function TrashActions({ id, slug, title, canDelete }: { id: string; slug:
             <input id={`confirm-${id}`} className="input" value={confirmSlug} onChange={(e) => setConfirmSlug(e.target.value)} autoComplete="off" />
           </div>
           <button type="button" className="btn btn-danger" disabled={pending || confirmSlug.trim() !== slug} onClick={() => start(async () => {
-            const r = await deleteArticlePermanently(id, confirmSlug)
-            setMsg(r.ok ? '영구 삭제했습니다.' : r.message)
-            if (r.ok) router.refresh()
+            try {
+              const r = await deleteArticlePermanently(id, confirmSlug)
+              setMsg(r.ok ? '영구 삭제했습니다.' : r.message)
+              if (r.ok) router.refresh()
+            } catch {
+              setMsg(OFFLINE_ACTION)
+            }
           })}>영구 삭제</button>
         </div>
       )}

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useTransition } from 'react'
 import { requestSettingsRelease, retryRelease, runReconcile } from '@/app/admin/actions'
+import { OFFLINE_ACTION } from '@/lib/admin/errors'
 
 export function ReleaseActions({ id, status, stale, slug, target }: { id: string; status: string; stale: boolean; slug?: string; target?: string | null }) {
   const router = useRouter()
@@ -12,9 +13,13 @@ export function ReleaseActions({ id, status, stale, slug, target }: { id: string
     <div className="flex flex-wrap items-center gap-2 lg:justify-end">
       {(status === 'failed' || stale || status === 'queued') && (
         <button type="button" className="btn btn-sm btn-primary" disabled={pending} onClick={() => start(async () => {
-          const r = await retryRelease(id)
-          setMsg(r.ok ? (r.triggered ? '다시 시도를 시작했습니다.' : r.triggerMessage) : r.message)
-          router.refresh()
+          try {
+            const r = await retryRelease(id)
+            setMsg(r.ok ? (r.triggered ? '다시 시도를 시작했습니다.' : r.triggerMessage) : r.message)
+            router.refresh()
+          } catch {
+            setMsg(OFFLINE_ACTION)
+          }
         })}>{status === 'queued' ? '작업 다시 시작' : '다시 시도'}</button>
       )}
       {status === 'verified' && slug && target === 'public' && <a href={`/articles/${slug}`} target="_blank" rel="noopener" className="more min-h-0 whitespace-nowrap">기사 열기<span className="sr-only"> (새 창)</span></a>}
@@ -29,8 +34,12 @@ export function ReconcileButton() {
   return (
     <span className="flex flex-wrap items-center gap-2">
       <button type="button" className="btn btn-sm" disabled={pending} onClick={() => start(async () => {
-        const r = await runReconcile()
-        setMsg(r.ok ? '배포 상태 다시 확인을 시작했습니다. 잠시 후 새로 고침하세요.' : r.message)
+        try {
+          const r = await runReconcile()
+          setMsg(r.ok ? '배포 상태 다시 확인을 시작했습니다. 잠시 후 새로 고침하세요.' : r.message)
+        } catch {
+          setMsg(OFFLINE_ACTION)
+        }
       })}>배포 상태 다시 확인</button>
       {msg && <span role="status" className="text-[0.9286rem] text-muted">{msg}</span>}
     </span>
@@ -56,8 +65,12 @@ export function PublishSettingsButton({ label }: { label: string }) {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-[0.9643rem] text-muted">줄마다 ‘저장’한 뒤, 다 고쳤으면 독자 화면에 한 번에 반영하세요.</p>
         <button type="button" className="btn btn-primary" disabled={pending} onClick={() => start(async () => {
-          const r = await requestSettingsRelease(crypto.randomUUID())
-          setMsg(!r.ok ? { ok: false, text: `독자 화면에 반영하지 못했습니다. ${r.message}` } : r.triggered ? { ok: true, text: '반영을 시작했습니다. 몇 분 뒤 독자 화면에서 확인하세요.' } : { ok: false, text: `독자 화면에 반영하지 못했습니다. ${r.triggerMessage}` })
+          try {
+            const r = await requestSettingsRelease(crypto.randomUUID())
+            setMsg(!r.ok ? { ok: false, text: `독자 화면에 반영하지 못했습니다. ${r.message}` } : r.triggered ? { ok: true, text: '반영을 시작했습니다. 몇 분 뒤 독자 화면에서 확인하세요.' } : { ok: false, text: `독자 화면에 반영하지 못했습니다. ${r.triggerMessage}` })
+          } catch {
+            setMsg({ ok: false, text: OFFLINE_ACTION })
+          }
         })}>{pending ? '반영하는 중…' : label}</button>
       </div>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`mt-1 text-[0.9643rem] font-semibold ${msg.ok ? 'text-indigo' : 'text-error'}`}>{msg.text}</p>}

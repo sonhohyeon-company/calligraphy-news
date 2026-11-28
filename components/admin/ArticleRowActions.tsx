@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { duplicateArticle, trashArticle } from '@/app/admin/actions'
+import { OFFLINE_ACTION } from '@/lib/admin/errors'
 
 // 홈 맨 위 기사 지정은 ‘홈 화면 꾸미기’ 한 곳에서만 한다 (같은 일을 두 곳에서 하면 헷갈린다)
 export function ArticleRowActions({ id, slug, visibility }: { id: string; slug: string; visibility: string }) {
@@ -12,9 +13,13 @@ export function ArticleRowActions({ id, slug, visibility }: { id: string; slug: 
   const [msg, setMsg] = useState('')
   const run = (fn: () => Promise<{ ok: boolean; message?: string }>, done: string) =>
     start(async () => {
-      const r = await fn()
-      setMsg(r.ok ? done : (r.message ?? '처리하지 못했습니다.'))
-      if (r.ok) router.refresh()
+      try {
+        const r = await fn()
+        setMsg(r.ok ? done : (r.message ?? '처리하지 못했습니다.'))
+        if (r.ok) router.refresh()
+      } catch {
+        setMsg(OFFLINE_ACTION)
+      }
     })
   // 줄마다 단추는 ‘편집’ 하나. 나머지는 ‘더보기’ 안에 (목록이 단추로 붐비지 않게)
   const item = 'flex min-h-10 w-full items-center rounded-md px-3 text-left text-[0.9643rem] font-medium hover:bg-[#f3f4f6]'
@@ -29,9 +34,13 @@ export function ArticleRowActions({ id, slug, visibility }: { id: string; slug: 
           {/* 내리기는 확인 절차가 있는 편집 화면 ‘발행’ 칸에서 한다 */}
           {visibility === 'public' && <Link href={`/admin/articles/${id}/edit#publish-title`} className={item}>독자 화면에서 내리기</Link>}
           <button type="button" className={item} disabled={pending} onClick={() => start(async () => {
-            const r = await duplicateArticle(id)
-            if (r.ok) router.push(`/admin/articles/${r.id}/edit`)
-            else setMsg(r.message)
+            try {
+              const r = await duplicateArticle(id)
+              if (r.ok) router.push(`/admin/articles/${r.id}/edit`)
+              else setMsg(r.message)
+            } catch {
+              setMsg(OFFLINE_ACTION)
+            }
           })}>복사해서 새 기사 쓰기</button>
           {visibility !== 'public' && (
             <button type="button" className={`${item} text-error hover:bg-error-tint`} disabled={pending} onClick={() => {

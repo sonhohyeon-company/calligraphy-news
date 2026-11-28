@@ -2,6 +2,10 @@
 
 export const PAUSED_MESSAGE = '저장소가 일시 중지되었습니다. 복구 후 다시 시도하세요.'
 
+// 화면에서 서버 작업을 부르다 연결이 끊겼을 때 (입력한 내용은 화면에 그대로 둔다)
+export const OFFLINE_SAVE = '연결이 끊겨 저장하지 못했습니다. 입력한 내용은 그대로 있으니 잠시 뒤 다시 시도하세요.'
+export const OFFLINE_ACTION = '연결이 끊겨 처리하지 못했습니다. 잠시 뒤 다시 시도하세요.'
+
 const CODES: Record<string, string> = {
   FORBIDDEN: '편집 권한이 없습니다. 편집인 계정으로 로그인했는지 확인하세요.',
   NOT_FOUND: '기사를 찾을 수 없습니다. 목록에서 다시 열어 주세요.',
@@ -19,6 +23,7 @@ const CODES: Record<string, string> = {
   MEDIA_IN_USE: '기사에서 사용 중인 사진은 삭제할 수 없습니다.',
   REVISION_FROZEN: '이미 발행된 내용은 수정할 수 없습니다. 페이지를 새로 고친 뒤 다시 저장하세요.',
   BAD_TARGET: '잘못된 요청입니다.',
+  STALE_REVISION: '실패한 뒤 기사가 더 수정되어 옛 내용을 다시 내보내지 않습니다. 편집 화면에서 ‘발행’을 다시 눌러 주세요.',
 }
 
 export type ActionError = { ok: false; code: string; message: string; detail?: string }

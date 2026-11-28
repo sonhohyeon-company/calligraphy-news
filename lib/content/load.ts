@@ -59,7 +59,8 @@ function load(): Snapshot {
           }
         })
     : []
-  articles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  // 시각은 문자열이 아니라 시각 값으로 비교한다 (‘…Z’ 와 ‘…+09:00’ 처럼 표기가 섞여도 맞게)
+  articles.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   cached = { site, categories, authors, articles }
   return cached
 }
@@ -94,7 +95,7 @@ export function relatedArticles(article: PublicArticle, n = 4): ArticleSummary[]
     (a.categorySlug === article.categorySlug ? 2 : 0) + a.tags.filter((t) => article.tags.includes(t)).length
   return all
     .map((a) => ({ a, s: score(a) }))
-    .sort((x, y) => y.s - x.s || y.a.publishedAt.localeCompare(x.a.publishedAt))
+    .sort((x, y) => y.s - x.s || Date.parse(y.a.publishedAt) - Date.parse(x.a.publishedAt))
     .slice(0, n)
     .map((x) => toSummary(x.a))
 }

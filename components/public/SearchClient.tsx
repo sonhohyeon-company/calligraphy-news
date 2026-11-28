@@ -10,10 +10,15 @@ import { formatShortDate } from '@/lib/dates'
 
 let indexPromise: Promise<SearchDoc[]> | null = null
 function loadIndex() {
-  indexPromise ??= fetch('/search-index.json').then((r) => {
-    if (!r.ok) throw new Error(String(r.status))
-    return r.json()
-  })
+  indexPromise ??= fetch('/search-index.json')
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.json()
+    })
+    .catch((e) => {
+      indexPromise = null // 실패는 기억하지 않는다: 다시 시도하면 새로 받는다
+      throw e
+    })
   return indexPromise
 }
 
@@ -26,6 +31,7 @@ export function SearchClient({ categories }: { categories: { slug: string; name:
   const period = (params.get('period') as SearchOptions['period']) || 'all'
   const [docs, setDocs] = useState<SearchDoc[] | null>(null)
   const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [input, setInput] = useState(q)
   const [shownQ, setShownQ] = useState(q)
   if (q !== shownQ) {
@@ -35,7 +41,7 @@ export function SearchClient({ categories }: { categories: { slug: string; name:
   }
   useEffect(() => {
     loadIndex().then(setDocs, () => setError(true))
-  }, [])
+  }, [attempt])
 
   const results = useMemo(
     () => (docs && q ? search(docs, q, { sort, category: category || undefined, period }) : []),
@@ -62,7 +68,7 @@ export function SearchClient({ categories }: { categories: { slug: string; name:
         className="flex gap-2"
       >
         <label htmlFor="q" className="sr-only">검색어</label>
-        <input id="q" name="q" type="search" value={input} onChange={(e) => setInput(e.target.value)} className="input" placeholder="예: 공모전, 작가 이름, 전시" />
+        <input id="q" name="q" type="search" value={input} onChange={(e) => setInput(e.target.value)} className="input placeholder:text-muted" placeholder="예: 공모전, 작가 이름, 전시" />
         <button type="submit" className="btn btn-primary flex-none">검색</button>
       </form>
 
@@ -103,6 +109,18 @@ export function SearchClient({ categories }: { categories: { slug: string; name:
                 ? `‘${q}’ 검색 결과 ${results.length}건`
                 : `‘${q}’에 맞는 기사가 없습니다. 다른 낱말이나 띄어쓰기를 바꿔 보세요.`}
       </div>
+      {error && (
+        <button
+          type="button"
+          className="btn btn-sm mt-3"
+          onClick={() => {
+            setError(false)
+            setAttempt((n) => n + 1)
+          }}
+        >
+          다시 시도
+        </button>
+      )}
 
       <ul className="mt-2">
         {results.map((d) => (

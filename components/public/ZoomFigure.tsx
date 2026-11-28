@@ -39,12 +39,13 @@ export function ZoomFigure({ image, priority = false, sizes = '(max-width: 48rem
         setBig(false)
         triggerRef.current?.focus()
       }}
-      onClick={(e) => e.target === dialogRef.current && close()}
+      // 사진 바깥 빈 곳(data-backdrop)을 누르면 닫는다. 사진·단추·석문을 누를 때는 그대로
+      onClick={(e) => (e.target === dialogRef.current || (e.target as HTMLElement).hasAttribute('data-backdrop')) && close()}
       aria-label={isArtwork(image) ? '원본 크게 보기' : '사진 크게 보기'}
       className="m-auto max-h-none max-w-none bg-transparent p-0"
     >
-      <div className="flex h-dvh w-dvw flex-col gap-3 p-3">
-        <div className="flex justify-end gap-2">
+      <div data-backdrop className="flex h-dvh w-dvw flex-col gap-3 p-3">
+        <div data-backdrop className="flex justify-end gap-2">
           <button type="button" onClick={() => setBig((v) => !v)} className="btn" aria-pressed={big}>
             {big ? '화면에 맞추기' : '원래 크기로 보기'}
           </button>
@@ -52,11 +53,11 @@ export function ZoomFigure({ image, priority = false, sizes = '(max-width: 48rem
             닫기 (ESC)
           </button>
         </div>
-        {/* 원래 크기일 때는 손가락·스크롤로 옮겨 가며 획과 낙관을 본다 */}
-        <div className={`min-h-0 flex-1 ${big ? 'overflow-auto' : 'flex items-center justify-center'}`}>
+        {/* 원래 크기(확대 파일의 실제 너비, width 속성)일 때는 손가락·스크롤로 옮겨 가며 획과 낙관을 본다 */}
+        <div data-backdrop className={`min-h-0 flex-1 ${big ? 'overflow-auto' : 'flex items-center justify-center'}`}>
           {open && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={zoom.src} width={zoom.width} height={zoom.height} alt={image.alt} className={big ? 'h-auto max-w-none' : 'max-h-full w-auto max-w-full object-contain'} style={big ? { width: `${Math.max(zoom.width, 1200)}px` } : undefined} />
+            <img src={zoom.src} width={zoom.width} height={zoom.height} alt={image.alt} className={big ? 'h-auto max-w-none' : 'max-h-full w-auto max-w-full object-contain'} />
           )}
         </div>
         {/* 크게 본 붓글씨를 활자와 맞춰 볼 수 있게 석문도 함께 (길면 이 칸 안에서 내려 읽는다) */}

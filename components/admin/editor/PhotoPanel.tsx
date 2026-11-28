@@ -23,13 +23,16 @@ export type PhotoControls = {
   onRemove: () => void
 }
 
+// 저장 검증(lib/admin/draft.ts photoSchema)과 같은 글자 수 제한
+const PHOTO_MAX: Record<string, number> = { caption: 500, credit: 200, artworkTitle: 200, artist: 100, source: 300, scriptStyle: 100, materials: 200 }
+
 /** 사진 한 장의 입력 칸: 필수(설명·게재 권한)는 늘 보이고, 캡션·작품 정보는 눌러서 펼친다 */
 export function PhotoFields({ photo: p, media: m, isRep, onChange, onRights, rightsMsg, onRep, onRemove }: PhotoControls) {
   const id = p.mediaId
   const text = (k: keyof DraftPhoto, label: string, placeholder = '', full = false) => (
     <div className={full ? 'sm:col-span-2' : ''}>
       <label className="label" htmlFor={`${k}-${id}`}>{label}</label>
-      <input id={`${k}-${id}`} className="input" value={p[k]} placeholder={placeholder} onChange={(e) => onChange({ [k]: e.target.value })} />
+      <input id={`${k}-${id}`} className="input" maxLength={PHOTO_MAX[k]} value={p[k]} placeholder={placeholder} onChange={(e) => onChange({ [k]: e.target.value })} />
     </div>
   )
   return (
@@ -37,7 +40,7 @@ export function PhotoFields({ photo: p, media: m, isRep, onChange, onRights, rig
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_14rem]">
         <div>
           <label className="label" htmlFor={`alt-${id}`}>사진 설명 (대체텍스트, 필수)</label>
-          <input id={`alt-${id}`} className="input" value={p.alt} onChange={(e) => onChange({ alt: e.target.value })} placeholder="사진에 보이는 것을 한 문장으로" />
+          <input id={`alt-${id}`} className="input" maxLength={300} value={p.alt} onChange={(e) => onChange({ alt: e.target.value })} placeholder="사진에 보이는 것을 한 문장으로" />
         </div>
         {m && (
           <div>
@@ -55,7 +58,7 @@ export function PhotoFields({ photo: p, media: m, isRep, onChange, onRights, rig
         <div className="grid gap-3 pb-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label" htmlFor={`tr-${id}`}>석문 (작품의 글씨를 활자로 옮긴 글)</label>
-            <textarea id={`tr-${id}`} className="input" rows={2} value={p.transcription} onChange={(e) => onChange({ transcription: e.target.value })} placeholder="예: 봄빛" />
+            <textarea id={`tr-${id}`} className="input" rows={2} maxLength={2000} value={p.transcription} onChange={(e) => onChange({ transcription: e.target.value })} placeholder="예: 봄빛" />
             <p className="hint">작가나 주최 측에 확인한 글만 적어 주세요. 비워 두면 싣지 않습니다.</p>
           </div>
           {text('artworkTitle', '작품명')}

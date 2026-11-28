@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+// 붓 글꼴(Song Myung)은 1면 ‘이 주의 작품’ 석문에만 쓴다: 이 화면에서만 불러온다
+import '@fontsource/song-myung/400.css'
 import { featuredArticle, getArticles, getAuthors, getCategories, getSite, getSummaries } from '@/lib/content/load'
-import { scheduleItems } from '@/lib/contest'
+import { scheduleEntries } from '@/lib/contest'
 import { homeLd } from '@/lib/seo/structured-data'
 import { pageMetadata } from '@/lib/seo/metadata'
 import { ScheduleBoard } from '@/components/public/ScheduleBoard'
@@ -60,7 +62,8 @@ export default function HomePage() {
   // 1면 오른쪽 아래: 칼럼 (이 주의 작품 아래 빈 자리를 채우고, 신문의 ‘의견’ 자리를 만든다)
   const opinion = take(summaries.filter((a) => a.categorySlug === 'columns'), 2)
   const authorName = new Map(getAuthors().map((x) => [x.slug, x.name] as const))
-  const schedule = scheduleItems(articles).filter((x) => x.status !== 'closed' && (x.a.event!.startDate || x.a.event!.endDate)).slice(0, 4)
+  // 날짜가 있고 끝나지 않은 일정. 4개만 보이고, 빌드 뒤 끝난 일정은 브라우저에서 빼고 다음 일정으로 채운다
+  const schedule = scheduleEntries(articles, { upcoming: true })
   // 작품 갤러리: 작품 사진이 실린 기사 (이 주의 작품 제외)
   const gallery = articles.filter((a) => a.id !== workArticle?.id && a.image && isArtwork(a.image)).slice(0, 4)
   // 분야별 칸은 분야 안내가 목적이라 위에 나온 기사도 다시 보여 준다 (머리기사·이 주의 작품만 뺌)
@@ -72,44 +75,25 @@ export default function HomePage() {
   const workText = work?.transcription.trim() ?? ''
   const shortText = Boolean(workText) && workText.length <= 4 && !workText.includes('\n')
   const wide = Boolean(work && work.body.width > work.body.height * 1.2)
+  // 1면 윗단 칸: 빈 칸(주요 뉴스·오른쪽 칸)은 빼고 짠다 (머리기사가 좁은 칸에 들어가지 않게)
+  const hasTop = top.length > 0
+  const hasSide = Boolean(workArticle && work) || opinion.length > 0
+  const tracks = hasTop ? (hasSide ? 'lg:grid-cols-[17rem_minmax(0,1fr)_19rem]' : 'lg:grid-cols-[17rem_minmax(0,1fr)]') : hasSide ? 'lg:grid-cols-[minmax(0,1fr)_19rem]' : ''
+  // 머리기사 사진 너비(px, sizes 용): 80rem(1200px) 지면에서 옆 칸(17rem·19rem)과 간격(3rem)을 뺀 값. 휴대전화는 화면 너비
+  const leadSizes = `(min-width: 1024px) ${1200 - (hasTop ? 300 : 0) - (hasSide ? 330 : 0)}px, calc(100vw - 38px)`
 
   return (
     <>
       <JsonLd data={homeLd(site)} />
       <h1 className="sr-only">{site.name} 첫 화면</h1>
 
-      {/* 1. 1면 윗단: 주요 뉴스 | 머리기사 | 이 주의 작품 */}
-      <div className="col-rules grid gap-10 pt-6 lg:grid-cols-[17rem_minmax(0,1fr)_19rem] lg:gap-6 lg:pt-8">
-        {/* 주요 뉴스 */}
-        {top.length > 0 && (
-          <section aria-labelledby="top-title">
-            <SecHead id="top-title" title="주요 뉴스" more={{ href: '/articles', label: '전체기사 보기' }} />
-            <ol>
-              {top.map((a, i) => (
-                <li key={a.id} className="row-link border-b border-line py-3.5 first:pt-1">
-                  <p className="flex items-center gap-2 text-[0.8125rem]">
-                    <span className="font-semibold text-accent">{catBySlug.get(a.categorySlug)?.name ?? ARTICLE_TYPE_LABEL[a.type]}</span>
-                    <Time iso={a.publishedAt}>
-                      <span className="text-muted tabular-nums"><WhenLabel iso={a.publishedAt} /></span>
-                    </Time>
-                  </p>
-                  <h3 className={`serif mt-1 leading-[1.5] ${i === 0 ? 'text-[1.1875rem]' : 'text-[1.0625rem]'}`}>
-                    <Link prefetch={false} href={`/articles/${a.slug}`} className="headline stretch">
-                      {a.title}
-                    </Link>
-                  </h3>
-                  {i === 0 && a.summary && <p className="mt-1.5 text-[0.9375rem] leading-[1.65] text-muted">{firstSentence(a.summary)}</p>}
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {/* 머리기사 (휴대전화에서 맨 먼저) */}
-        <section aria-labelledby="lead-title" className="order-first lg:order-none">
+      {/* 1. 1면 윗단: 주요 뉴스 | 머리기사 | 이 주의 작품. 문서 순서는 머리기사가 먼저(휴대전화·읽기 프로그램), PC 에서는 가운데 칸 */}
+      <div className={`col-rules grid gap-10 pt-6 ${tracks} lg:gap-x-12 lg:gap-y-6 lg:pt-8`}>
+        {/* 머리기사 */}
+        <section aria-labelledby="lead-title" className={hasTop ? 'col-rule lg:col-start-2 lg:row-start-1' : 'lg:col-start-1 lg:row-start-1'}>
           {featured ? (
             <article className="row-link">
-              {lead && <Thumb image={lead} ratio="3 / 2" size="body" priority className="w-full" />}
+              {lead && <Thumb image={lead} ratio="3 / 2" size="body" priority alt={lead.alt} sizes={leadSizes} className="w-full" />}
               <div className="mt-4">
                 <Kicker category={catBySlug.get(featured.categorySlug)} type={featured.type} plain />
                 <h2 id="lead-title" className="display mt-1.5 text-[1.875rem] leading-[1.28] md:text-[2.25rem] lg:text-[2.5rem] lg:leading-[1.25]">
@@ -141,7 +125,33 @@ export default function HomePage() {
           )}
         </section>
 
-        <div className="space-y-10">
+        {/* 주요 뉴스 */}
+        {hasTop && (
+          <section aria-labelledby="top-title" className="lg:col-start-1 lg:row-start-1">
+            <SecHead id="top-title" title="주요 뉴스" more={{ href: '/articles', label: '전체기사 보기' }} />
+            <ol>
+              {top.map((a, i) => (
+                <li key={a.id} className="row-link border-b border-line py-3.5 first:pt-1">
+                  <p className="flex items-center gap-2 text-[0.8125rem]">
+                    <span className="font-semibold text-accent">{catBySlug.get(a.categorySlug)?.name ?? ARTICLE_TYPE_LABEL[a.type]}</span>
+                    <Time iso={a.publishedAt}>
+                      <span className="text-muted tabular-nums"><WhenLabel iso={a.publishedAt} /></span>
+                    </Time>
+                  </p>
+                  <h3 className={`serif mt-1 leading-[1.5] ${i === 0 ? 'text-[1.1875rem]' : 'text-[1.0625rem]'}`}>
+                    <Link prefetch={false} href={`/articles/${a.slug}`} className="headline stretch">
+                      {a.title}
+                    </Link>
+                  </h3>
+                  {i === 0 && a.summary && <p className="mt-1.5 text-[0.9375rem] leading-[1.65] text-muted">{firstSentence(a.summary)}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {hasSide && (
+        <div className="col-rule space-y-10 lg:row-start-1">
         {/* 이 주의 작품: 작품 전체 + 붓 글꼴 석문 */}
         {workArticle && work && (
           <section aria-labelledby="work-title" className="row-link">
@@ -156,6 +166,8 @@ export default function HomePage() {
                 width={work.body.width}
                 height={work.body.height}
                 alt={work.alt}
+                fetchPriority="low"
+                decoding="async"
                 className={`h-auto w-auto bg-white p-2 shadow-[0_0_0_1px_var(--color-line)] ${wide ? 'max-h-[15rem] max-w-full' : `max-h-[21rem] ${shortText ? 'max-w-[62%]' : 'max-w-full'}`}`}
               />
               {shortText && (
@@ -182,7 +194,7 @@ export default function HomePage() {
           </section>
         )}
         {opinion.length > 0 && (
-          <section aria-labelledby="opinion-title">
+          <section aria-label="1면 칼럼">
             <SecHead id="opinion-title" title="칼럼" more={{ href: '/category/columns', label: '칼럼 전체 보기' }} />
             <ul className="rule-list">
               {opinion.map((a) => (
@@ -199,13 +211,14 @@ export default function HomePage() {
           </section>
         )}
         </div>
+        )}
       </div>
 
       {/* 2. 공모전·전시 일정 띠 */}
       {schedule.length > 0 && (
         <section aria-labelledby="schedule-title" className="mt-12 lg:mt-14">
           <SecHead id="schedule-title" title="공모전·전시 일정" more={{ href: '/contests', label: '공모전·전시 일정 전체 보기' }} />
-          <ScheduleBoard items={schedule} headingLevel={3} strip />
+          <ScheduleBoard entries={schedule} limit={4} strip />
         </section>
       )}
 
@@ -240,7 +253,7 @@ export default function HomePage() {
 
       {/* 4. 분야별 1면: 분야마다 사진 기사 하나 + 제목 둘 (단 사이 괘선) */}
       {sections.length > 0 && (
-        <div className="col-rules mt-12 grid gap-10 md:grid-cols-2 lg:mt-14 lg:grid-cols-5 lg:gap-6">
+        <div className="col-rules col-rules-5 mt-12 grid gap-10 md:grid-cols-2 lg:mt-14 lg:grid-cols-5 lg:gap-x-12 lg:gap-y-6">
           {sections.map(({ c, list }) => (
             <section key={c.slug} aria-labelledby={`sec-${c.slug}`}>
               <SecHead id={`sec-${c.slug}`} title={c.name} more={{ href: `/category/${c.slug}`, label: `${c.name} 전체 보기` }} />

@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { getArticles, getSummaries } from '@/lib/content/load'
-import { scheduleItems } from '@/lib/contest'
+import { scheduleEntries } from '@/lib/contest'
 import { ScheduleBoard } from './ScheduleBoard'
 import { WhenLabel } from './client-widgets'
 import { Time } from './parts'
 
 // 기사·목록 화면 오른쪽 칸(PC) / 본문 뒤(휴대전화): 다음에 읽을 것을 바로 고르게 한다
 export function Rail({ excludeId, schedule = true }: { excludeId?: string; schedule?: boolean }) {
-  const items = schedule ? scheduleItems(getArticles()).filter((x) => x.status !== 'closed').slice(0, 3) : []
+  // 날짜가 있고 끝나지 않은 일정 (홈 일정 띠와 같은 기준). 3개만 보이고, 빌드 뒤 끝난 일정은 브라우저에서 뺀다
+  const items = schedule ? scheduleEntries(getArticles(), { upcoming: true }) : []
   const latest = getSummaries().filter((a) => a.id !== excludeId).slice(0, 5)
   return (
     <aside aria-label="함께 볼 소식" className="space-y-12">
@@ -17,7 +18,7 @@ export function Rail({ excludeId, schedule = true }: { excludeId?: string; sched
             <h2 id="rail-schedule" className="sec-title">다가오는 일정</h2>
             <Link prefetch={false} href="/contests" className="more" aria-label="공모전·전시 일정 전체 보기">전체 보기</Link>
           </div>
-          <ScheduleBoard items={items} />
+          <ScheduleBoard entries={items} limit={3} />
         </section>
       )}
       {latest.length > 0 && (

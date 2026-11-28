@@ -48,7 +48,8 @@ describe('구조화 데이터', () => {
     expect(n.datePublished).toBe('2026-11-25T10:00:00+09:00')
     expect(n.dateModified).toBe('2026-11-26T10:00:00+09:00')
     expect(n.inLanguage).toBe('ko-KR')
-    expect(n.image).toBeUndefined() // 실제 이미지가 없으면 생략
+    expect((n.image as string[])[0]).toMatch(/\/og\/articles\/test-article\.jpg$/) // 사진이 없으면 공유 카드
+    expect(n.description).toBe('요약 & <b>') // 검색 설명과 같은 값
     expect(schemaTypeFor('column')).toBe('Article')
     expect(schemaTypeFor('artwork')).toBe('Article')
     expect(schemaTypeFor('interview')).toBe('NewsArticle')
@@ -80,8 +81,10 @@ describe('RSS·사이트맵', () => {
 
 // T22: 검색·AI 크롤러 정책
 describe('robots', () => {
-  it('색인 미허용이면 전체 차단', () => {
-    expect(robotsRules(false, 'https://x.kr')).toEqual({ rules: [{ userAgent: '*', disallow: '/' }] })
+  it('색인 미허용이어도 수집은 허용(noindex 를 읽게), 보호 경로·학습 수집은 차단, 사이트맵은 알리지 않음', () => {
+    const r = robotsRules(false, 'https://x.kr')
+    expect(r.rules).toEqual(robotsRules(true, 'https://x.kr').rules)
+    expect(r.sitemap).toBeUndefined()
   })
   it('AI 검색은 늘 허용·학습 수집은 늘 차단, 그룹마다 보호 경로', () => {
     const r = robotsRules(true, 'https://x.kr')

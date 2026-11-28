@@ -14,7 +14,7 @@ export function generateMetadata(): Metadata {
 export default function SearchPage() {
   return (
     <WithRail>
-      <PageTitle title="기사 검색" description="제목, 요약, 본문, 작가, 행사명, 주최 기관으로 찾습니다." />
+      <PageTitle title="기사 검색" description="제목, 요약, 본문 앞부분, 작가, 행사명, 주최 기관으로 찾습니다." />
       <div className="pt-6">
         <Suspense fallback={<p>검색 화면을 준비하고 있습니다…</p>}>
           <SearchClient categories={getCategories().map(({ slug, name }) => ({ slug, name }))} />

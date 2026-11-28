@@ -23,6 +23,8 @@ type Item = {
 
 export type UploaderHandle = { addFiles: (files: File[]) => void; pick: () => void }
 
+const REUSED = '이미 올린 적이 있는 사진이라 다시 올리지 않고 그대로 첨부했습니다.'
+
 // auto: 압축 후 확인 단계 없이 바로 올린다 (기사 쓰기 화면: 사진 단추 → 고르기 → 본문에 들어감)
 // compact: 놓기 칸 없이 진행 상황만 작게 보인다
 export function MediaUploader({ onUploaded, ref, auto = false, compact = false }: { onUploaded: (m: MediaRow, reused: boolean) => void; ref?: Ref<UploaderHandle>; auto?: boolean; compact?: boolean }) {
@@ -53,7 +55,15 @@ export function MediaUploader({ onUploaded, ref, auto = false, compact = false }
         variants,
         meta: {},
       })
-      if (!res.ok) throw new Error(res.message)
+      if (!res.ok) {
+        // 같은 사진을 동시에 두 번 올리면 먼저 끝난 쪽이 등록한다(고유값 충돌). 그 기록을 다시 찾아 그대로 첨부한다
+        const again = res.code === 'DUPLICATE' ? await findMediaBySha(it.sha) : null
+        if (again?.ok && again.media) {
+          patch(it.id, { status: 'done', message: REUSED })
+          return onUploaded(again.media as MediaRow, true)
+        }
+        throw new Error(res.message)
+      }
       patch(it.id, { status: 'done', message: auto ? '올렸습니다. 사진 바로 아래 ‘사진 설명’을 적어 주세요.' : '올렸습니다. 아래 사진 목록에서 설명과 게재 권한을 입력하세요.' })
       onUploaded(res.media as MediaRow, false)
     } catch (e) {
@@ -68,7 +78,7 @@ export function MediaUploader({ onUploaded, ref, auto = false, compact = false }
       const sha = await sha256Hex(it.file)
       const existing = await findMediaBySha(sha)
       if (existing.ok && existing.media) {
-        patch(it.id, { status: 'done', message: '이미 올린 적이 있는 사진이라 다시 올리지 않고 그대로 첨부했습니다.' })
+        patch(it.id, { status: 'done', message: REUSED })
         return onUploaded(existing.media as MediaRow, true)
       }
       if (!existing.ok) return patch(it.id, { status: 'error', message: existing.message })

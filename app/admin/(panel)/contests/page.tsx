@@ -3,6 +3,7 @@ import { requireEditorPage } from '@/lib/security/auth'
 import { dday, statusLabel, contestStatus } from '@/lib/contest'
 import { formatPlainDate, kstDateString } from '@/lib/dates'
 import type { RevisionRow } from '@/lib/admin/revision'
+import { allRows, inChunks } from '@/lib/admin/batch'
 import { AdminTitle } from '@/components/admin/ui'
 
 export const metadata = { title: '공모전·전시 일정' }
@@ -36,11 +37,11 @@ export default async function AdminContests({ searchParams }: { searchParams: Pr
   const [y, mo] = month.split('-').map(Number) as [number, number]
   const shift = (d: number) => ymd(Date.UTC(y, mo - 1 + d, 1) / DAY).slice(0, 7)
 
-  const { data: arts } = await supabase.from('admin_articles').select('id, visibility, draft_revision_id').in('article_type', ['contest', 'exhibition']).neq('visibility', 'trashed')
-  const ids = (arts ?? []).map((a) => a.draft_revision_id)
-  const { data: revs } = ids.length ? await supabase.from('article_revisions').select('id, title, article_type, event').in('id', ids) : { data: [] }
-  const all = (arts ?? []).flatMap((a) => {
-    const r = (revs ?? []).find((x) => x.id === a.draft_revision_id) as Pick<RevisionRow, 'title' | 'article_type' | 'event'> | undefined
+  const arts = await allRows((from, to) => supabase.from('admin_articles').select('id, visibility, draft_revision_id').in('article_type', ['contest', 'exhibition']).neq('visibility', 'trashed').order('id').range(from, to))
+  const revs = await inChunks(arts.map((a) => a.draft_revision_id), (ids) => supabase.from('article_revisions').select('id, title, article_type, event').in('id', ids))
+  const revById = new Map(revs.map((r) => [r.id as string, r as Pick<RevisionRow, 'title' | 'article_type' | 'event'>]))
+  const all = arts.flatMap((a) => {
+    const r = revById.get(a.draft_revision_id)
     if (!r) return []
     const ev = r.event
     const start = ev?.startDate || ev?.endDate || ''

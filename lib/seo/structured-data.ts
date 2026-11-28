@@ -1,6 +1,7 @@
 import { ARTICLE_TYPE_LABEL, type Author, type Category, type PublicArticle, type Site } from '../content/schema'
 import { absoluteUrl, SITE_URL } from '../env'
 import { toKstIso } from '../dates'
+import { articleSeoDescription } from './metadata'
 
 // JSON-LD 생성. 화면에 실제로 보이는 값만 사용한다.
 
@@ -15,6 +16,8 @@ export function serializeJsonLd(data: unknown): string {
 
 const ORG_ID = `${SITE_URL}/#organization`
 const WEBSITE_ID = `${SITE_URL}/#website`
+// 신문 표식: app/icon.png (제호 붓글씨 ‘한’ 낙관, 512×512)
+const LOGO = { '@type': 'ImageObject', url: absoluteUrl('/icon.png'), width: 512, height: 512 }
 
 export function organizationLd(site: Site) {
   return {
@@ -23,6 +26,7 @@ export function organizationLd(site: Site) {
     name: site.name,
     alternateName: site.nameEn || undefined,
     url: absoluteUrl('/'),
+    logo: LOGO,
     description: site.description,
     ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
     ...(site.email ? { email: site.email } : {}),
@@ -81,16 +85,17 @@ export function articleLd(article: PublicArticle, site: Site, author: Author | n
     '@type': schemaTypeFor(article.type),
     '@id': `${url}#article`,
     headline: article.title,
-    description: article.seoDescription || article.summary,
+    description: articleSeoDescription(article), // 검색 설명(meta description)과 같은 값
     mainEntityOfPage: url,
     url,
     datePublished: toKstIso(article.publishedAt),
     dateModified: toKstIso(article.modifiedAt),
     inLanguage: 'ko-KR',
     articleSection: category?.name ?? ARTICLE_TYPE_LABEL[article.type],
-    ...(article.image ? { image: [absoluteUrl(article.image.large?.src ?? article.image.body.src)] } : {}),
+    // 사진이 없는 기사는 공유 카드(1200×630, 빌드 때 만든 정적 그림)로 대신한다
+    image: [absoluteUrl(article.image ? (article.image.large?.src ?? article.image.body.src) : `/og/articles/${article.slug}.jpg`)],
     author: author ? [{ '@type': 'Person', name: author.name, url: absoluteUrl(`/authors/${author.slug}`) }] : undefined,
-    publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: site.name, url: absoluteUrl('/') },
+    publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: site.name, url: absoluteUrl('/'), logo: LOGO },
     isPartOf: { '@id': WEBSITE_ID },
     ...(article.tags.length ? { keywords: article.tags.join(', ') } : {}),
   }

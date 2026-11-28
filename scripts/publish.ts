@@ -64,6 +64,41 @@ async function q<T>(p: PromiseLike<{ data: T | null; error: { message: string } 
   return data as T
 }
 
+/** id 목록을 100개씩 나눠 조회한다. 한 번에 수백 개를 넘기면 GET 주소가 너무 길어(414) 발행이 통째로 실패한다 */
+async function byIds<T>(sb: SupabaseClient, table: string, cols: string, ids: string[], what: string): Promise<T[]> {
+  const out: T[] = []
+  for (let i = 0; i < ids.length; i += 100) out.push(...((await q<unknown[]>(sb.from(table).select(cols).in('id', ids.slice(i, i + 100)), what)) as T[]))
+  return out
+}
+
+/** 응답 행 수 제한(기본 1000행)을 넘어도 빠짐없이 읽는다 (id 순으로 1000개씩) */
+async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>, what: string): Promise<T[]> {
+  const out: T[] = []
+  for (let from = 0; ; from += 1000) {
+    const rows = await q<T[]>(page(from, from + 999), what)
+    out.push(...rows)
+    if (rows.length < 1000) return out
+  }
+}
+
+/** 지금 공개 중인 기사 JSON (id → 기사). 이번에 새로 만들 수 없는 기사는 이 공개본을 그대로 둔다 */
+function currentPublic(): Map<string, PublicArticle> {
+  const dir = path.join(CONTENT, 'articles')
+  const out = new Map<string, PublicArticle>()
+  if (!fs.existsSync(dir)) return out
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue
+    try {
+      const a = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as PublicArticle
+      if (a?.id) out.set(a.id, a)
+    } catch {
+      // 읽을 수 없는 파일은 건너뛴다
+    }
+  }
+  return out
+}
+const mediaKeysIn = (a: PublicArticle) => [...JSON.stringify(a).matchAll(/\/media\/([a-f0-9]{64}\.(?:webp|jpg|png))/g)].map((m) => m[1]!)
+
 // ───────── 잠금 (로컬: 파일, GitHub: workflow concurrency 그룹) ─────────
 function acquireLock(): boolean {
   try {
@@ -156,8 +191,8 @@ async function buildRelease(sb: SupabaseClient, jobs: Job[], releaseId: string) 
   const site = siteSchema.parse({ ...DEFAULT_SITE, ...settingsRow.data })
   const catRows = await q<{ id: string; slug: string; name: string; description: string; sort_order: number }[]>(sb.from('categories').select('*').order('sort_order'), '분류 조회')
   const authorRows = await q<{ id: string; slug: string; public_name: string; title: string; verified_bio: string; public_links: unknown; active: boolean }[]>(sb.from('authors').select('*'), '작성자 조회')
-  const publicRows = await q<{ id: string; slug: string; published_revision_id: string; first_published_at: string; public_modified_at: string | null }[]>(
-    sb.from('articles').select('id, slug, published_revision_id, first_published_at, public_modified_at').eq('visibility', 'public').not('published_revision_id', 'is', null),
+  const publicRows = await allRows<{ id: string; slug: string; published_revision_id: string; first_published_at: string; public_modified_at: string | null }>(
+    (from, to) => sb.from('articles').select('id, slug, published_revision_id, first_published_at, public_modified_at').eq('visibility', 'public').not('published_revision_id', 'is', null).order('id').range(from, to),
     '공개 기사 조회',
   )
 
@@ -174,15 +209,16 @@ async function buildRelease(sb: SupabaseClient, jobs: Job[], releaseId: string) 
   const target = new Map(publicRows.map((a) => [a.id, { revisionId: a.published_revision_id, slug: a.slug, publishedAt: a.first_published_at, modifiedAt: a.public_modified_at ?? a.first_published_at }]))
   const plannedJobs: PlannedJob[] = []
   const jobArticleIds = [...latest.keys()]
-  const jobArticles = jobArticleIds.length
-    ? await q<{ id: string; slug: string; visibility: string; published_revision_id: string | null; first_published_at: string | null; public_modified_at: string | null }[]>(
-        sb.from('articles').select('id, slug, visibility, published_revision_id, first_published_at, public_modified_at').in('id', jobArticleIds),
-        '작업 기사 조회',
-      )
-    : []
+  const jobArticles = await byIds<{ id: string; slug: string; visibility: string; published_revision_id: string | null; first_published_at: string | null; public_modified_at: string | null }>(
+    sb,
+    'articles',
+    'id, slug, visibility, published_revision_id, first_published_at, public_modified_at',
+    jobArticleIds,
+    '작업 기사 조회',
+  )
   const versions = new Map<string, number>()
   const verIds = [...new Set([...latest.values()].map((j) => j.revision_id).concat(jobArticles.map((a) => a.published_revision_id)).filter(Boolean) as string[])]
-  if (verIds.length) for (const r of await q<{ id: string; version: number }[]>(sb.from('article_revisions').select('id, version').in('id', verIds), '리비전 조회')) versions.set(r.id, r.version)
+  for (const r of await byIds<{ id: string; version: number }>(sb, 'article_revisions', 'id, version', verIds, '리비전 조회')) versions.set(r.id, r.version)
 
   for (const [articleId, job] of latest) {
     const a = jobArticles.find((x) => x.id === articleId)
@@ -208,38 +244,69 @@ async function buildRelease(sb: SupabaseClient, jobs: Job[], releaseId: string) 
 
   // 공개 대상 리비전·사진 일괄 조회
   const revIds = [...target.values()].map((t) => t.revisionId)
-  const revs = revIds.length ? await q<RevisionRow[]>(sb.from('article_revisions').select('*').in('id', revIds), '공개 리비전 조회') : []
+  const revs = await byIds<RevisionRow>(sb, 'article_revisions', '*', revIds, '공개 리비전 조회')
   const mediaIds = [...new Set(revs.flatMap((r) => (r.photos ?? []).map((p) => p.mediaId)))]
-  const mediaRows = mediaIds.length ? await q<MediaRow[]>(sb.from('media').select('*').in('id', mediaIds), '사진 기록 조회') : []
+  const mediaRows = await byIds<MediaRow>(sb, 'media', '*', mediaIds, '사진 기록 조회')
   const media = new Map(mediaRows.map((m) => [m.id, m]))
   const catById = new Map(catRows.map((c) => [c.id, c]))
   const authorById = new Map(authorRows.map((a) => [a.id, a]))
 
+  // 기사마다 따로 만든다. 한 기사가 검증(사진 권한 등)에 실패해도 다른 기사·설정 발행은 막지 않는다:
+  //  - 이번 요청 기사: 그 작업만 '실패'로 기록하고, 지금 공개 중인 판(있으면)을 그대로 둔다
+  //  - 이번 요청이 아닌 공개 기사: 지금 공개 중인 판을 그대로 둔다 (공개본 파일이 없으면 발행을 멈춘다)
   const articles: PublicArticle[] = []
+  const usedKeys = new Set<string>()
+  const failedJobs = new Map<string, string>()
+  const published = currentPublic()
+  const wasPublic = new Set(publicRows.map((a) => a.id))
   for (const [articleId, t] of target) {
     const rev = revs.find((r) => r.id === t.revisionId)
-    if (!rev) throw new PublishError(`공개 리비전을 찾을 수 없습니다: ${articleId}`)
-    if (!rev.frozen_at) throw new PublishError(`동결되지 않은 리비전은 공개할 수 없습니다: ${articleId}`)
-    const cat = rev.category_id ? catById.get(rev.category_id) : undefined
-    const author = rev.author_id ? authorById.get(rev.author_id) : undefined
-    if (!cat || !author) throw new PublishError(`분류 또는 작성자가 없는 기사: ${rev.title}`)
     try {
-      articles.push(revisionToPublic({ articleId, slug: t.slug, revision: rev, media, categorySlug: cat.slug, authorSlug: author.slug, publishedAt: t.publishedAt, modifiedAt: t.modifiedAt }))
+      if (!rev) throw new PublishError(`공개 리비전을 찾을 수 없습니다: ${articleId}`)
+      if (!rev.frozen_at) throw new PublishError(`동결되지 않은 리비전은 공개할 수 없습니다: ${articleId}`)
+      const cat = rev.category_id ? catById.get(rev.category_id) : undefined
+      const author = rev.author_id ? authorById.get(rev.author_id) : undefined
+      if (!cat || !author) throw new PublishError('분류 또는 작성자가 없습니다.')
+      let built: PublicArticle
+      try {
+        built = revisionToPublic({ articleId, slug: t.slug, revision: rev, media, categorySlug: cat.slug, authorSlug: author.slug, publishedAt: t.publishedAt, modifiedAt: t.modifiedAt })
+      } catch (e) {
+        throw new PublishError(e instanceof Error ? e.message.slice(0, 300) : String(e))
+      }
+      // 사진: 바뀐 파일만 내려받아 재검증
+      const keys: string[] = []
+      for (const p of rev.photos ?? []) for (const v of media.get(p.mediaId)?.variants ?? []) {
+        await ensureMedia(sb, v)
+        keys.push(v.key)
+      }
+      articles.push(built)
+      keys.forEach((k) => usedKeys.add(k))
     } catch (e) {
-      throw new PublishError(`기사 ‘${rev.title}’ 검증 실패: ${e instanceof Error ? e.message.slice(0, 300) : e}`)
+      const reason = `기사 ‘${rev?.title ?? articleId}’ 검증 실패: ${e instanceof Error ? e.message : String(e)}`
+      const job = latest.get(articleId)
+      const pj = job ? plannedJobs.findIndex((p) => p.jobId === job.id) : -1
+      if (job && pj >= 0) {
+        failedJobs.set(job.id, reason)
+        plannedJobs.splice(pj, 1)
+      }
+      const prev = published.get(articleId)
+      if (prev) {
+        // 6) 공개본이 가리키는 분류·작성자 주소가 지금도 있어야 한다 (주소를 바꿨다면 기자명·분류 목록이 빠진다)
+        if (!catRows.some((c) => c.slug === prev.categorySlug) || !authorRows.some((a) => a.slug === prev.authorSlug)) {
+          throw new PublishError(`${reason} 이전 공개본의 분류·작성자 주소가 바뀌어 그대로 둘 수 없습니다. 이 기사를 고쳐 다시 발행하세요.`)
+        }
+        log('이전 공개본 유지', prev.slug, reason)
+        articles.push(prev)
+        mediaKeysIn(prev).forEach((k) => usedKeys.add(k))
+      } else if (wasPublic.has(articleId)) {
+        throw new PublishError(reason) // 공개 중인데 새로 만들 수도, 공개본을 찾을 수도 없다: 기사가 사라지지 않게 멈춘다
+      }
     }
   }
   const slugs = new Set<string>()
   for (const a of articles) {
     if (slugs.has(a.slug)) throw new PublishError(`같은 주소의 공개 기사가 둘 이상입니다: ${a.slug}`)
     slugs.add(a.slug)
-  }
-
-  // 사진: 바뀐 파일만 내려받아 재검증
-  const usedKeys = new Set<string>()
-  for (const r of revs) for (const p of r.photos ?? []) for (const v of media.get(p.mediaId)?.variants ?? []) {
-    usedKeys.add(v.key)
-    await ensureMedia(sb, v)
   }
 
   const categories: Category[] = catRows.map((c) => categorySchema.parse({ slug: c.slug, name: c.name, description: c.description, sortOrder: c.sort_order }))
@@ -264,7 +331,7 @@ async function buildRelease(sb: SupabaseClient, jobs: Job[], releaseId: string) 
     articles: articles.map((a) => ({ id: a.id, revisionId: a.revisionId })).sort((x, y) => x.id.localeCompare(y.id)),
   }
   const planned: Planned = { jobs: plannedJobs, settingsJobs: jobs.filter((j) => j.kind === 'settings').map((j) => j.id) }
-  return { stage, manifest, planned, superseded, usedKeys, articleCount: articles.length }
+  return { stage, manifest, planned, superseded, failedJobs, usedKeys, articleCount: articles.length }
 }
 
 /** 임시 폴더를 공개 위치로 교체한다. 검증이 끝날 때까지 이전 공개본을 보관해 되돌릴 수 있게 한다. */
@@ -356,20 +423,26 @@ async function verify(manifest: ReleaseManifest, planned: Planned) {
     await new Promise((r) => setTimeout(r, MODE === 'github' ? 15_000 : 1_000))
   }
   if (live?.releaseId !== manifest.releaseId) throw new PublishError(`운영 주소에서 새 배포(${manifest.releaseId})를 확인하지 못했습니다. 기존 공개본은 유지됩니다.`)
-  // 기사 주소 응답 확인. CDN·개발 서버 캐시가 갱신될 시간을 주기 위해 기한까지 다시 확인한다.
+  const bad = await checkArticleUrls(planned, deadline)
+  if (bad) throw new PublishError(`기사 주소 확인 실패: ${bad}`)
+  log('운영 주소 확인 완료', manifest.releaseId)
+}
+
+/** 발행한 기사 주소가 기대한 응답(공개 200 / 내림 404·410)을 주는지 확인. 실패하면 설명 문자열 */
+async function checkArticleUrls(planned: Planned, deadline: number): Promise<string | null> {
+  // CDN·개발 서버 캐시가 갱신될 시간을 주기 위해 기한까지 다시 확인한다.
   for (const j of planned.jobs) {
     let status = 0
-    while (Date.now() < deadline) {
+    for (;;) {
       status = await fetch(`${VERIFY_URL}/articles/${j.slug}?check=${Date.now()}`, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(20_000) })
         .then((r) => r.status)
         .catch(() => 0)
       if (j.target === 'public' ? status === 200 : status === 404 || status === 410) break
+      if (Date.now() >= deadline) return `/articles/${j.slug} 응답 ${status}`
       await new Promise((r) => setTimeout(r, MODE === 'github' ? 10_000 : 1_000))
     }
-    const ok = j.target === 'public' ? status === 200 : status === 404 || status === 410
-    if (!ok) throw new PublishError(`기사 주소 확인 실패: /articles/${j.slug} 응답 ${status}`)
   }
-  log('운영 주소 확인 완료', manifest.releaseId)
+  return null
 }
 
 function newReleaseId() {
@@ -378,6 +451,8 @@ function newReleaseId() {
 }
 
 async function main() {
+  // '배포 상태 다시 확인'(reconcile) 도 대기 작업이 있으면 함께 발행한다: 같은 동시 실행 그룹에서 대기 중인 발행 실행을
+  // 대신하게 되므로, 확인만 하고 끝내면 대기 작업이 다음 요청까지 묶인다
   const reconcileOnly = process.argv.includes('--reconcile-only')
   if (MODE === 'local' && process.env.NODE_ENV === 'production') throw new PublishError('로컬 발행 모드는 운영 환경에서 쓸 수 없습니다.')
   if (MODE === 'local' && !acquireLock()) {
@@ -393,7 +468,7 @@ async function main() {
       if (!queued.length) break
       const releaseId = newReleaseId()
       const claimed = await q<Job[]>(
-        sb.from('release_jobs').update({ status: 'building', started_at: new Date().toISOString(), release_id: releaseId, error_summary: null }).in('id', queued.map((j) => j.id)).eq('status', 'queued').select('*'),
+        sb.from('release_jobs').update({ status: 'building', started_at: new Date().toISOString(), release_id: releaseId, error_summary: null, planned: null }).in('id', queued.map((j) => j.id)).eq('status', 'queued').select('*'),
         '작업 확보',
       )
       if (!claimed.length) continue
@@ -402,11 +477,19 @@ async function main() {
       let swap: ReturnType<typeof swapIn> | null = null
       let pushed = false
       try {
-        const { stage, manifest, planned, superseded, usedKeys, articleCount } = await buildRelease(sb, claimed, releaseId)
+        const { stage, manifest, planned, superseded, failedJobs, usedKeys, articleCount } = await buildRelease(sb, claimed, releaseId)
         if (superseded.length) {
           await sb.from('release_jobs').update({ status: 'superseded', completed_at: new Date().toISOString(), error_summary: '같은 기사의 더 최근 요청으로 대체되었습니다.' }).in('id', superseded.map((j) => j.id))
         }
-        const activeIds = ids.filter((id) => !superseded.some((s) => s.id === id))
+        for (const [jobId, message] of failedJobs) {
+          await sb.from('release_jobs').update({ status: 'failed', completed_at: new Date().toISOString(), error_summary: `${message} 지금 공개 중인 판은 그대로입니다.` }).eq('id', jobId)
+          process.exitCode = 1
+        }
+        const activeIds = ids.filter((id) => !superseded.some((s) => s.id === id) && !failedJobs.has(id))
+        if (!activeIds.length) {
+          log('발행할 작업이 남지 않았습니다 (모두 대체 또는 실패).')
+          continue
+        }
         await q(sb.from('release_jobs').update({ status: 'deploying', planned }).in('id', activeIds).select('id'), '작업 상태 갱신')
         swap = swapIn(stage, manifest, usedKeys)
         log(`스냅샷 교체: 공개 기사 ${articleCount}건`)
@@ -416,17 +499,23 @@ async function main() {
           pushed = true
         }
         await verify(manifest, planned)
-        if (MODE !== 'github') swap.commit()
         await finalize(sb, releaseId, planned)
+        if (MODE !== 'github') swap.commit() // 로컬: DB 확정까지 끝난 뒤에 이전 공개본 백업을 지운다
       } catch (e) {
-        const message = e instanceof PublishError ? e.message : `예상하지 못한 오류: ${e instanceof Error ? e.message.slice(0, 300) : String(e)}`
+        let message = e instanceof PublishError ? e.message : `예상하지 못한 오류: ${e instanceof Error ? e.message.slice(0, 300) : String(e)}`
+        // 이미 푸시했다면 새 배포가 운영에 반영됐을 수 있다 (다음 실행의 재조정이 실제 상태를 확인한다)
+        if (pushed) message = message.replace(' 기존 공개본은 유지됩니다.', '') + ' 새 배포가 이미 반영됐을 수 있어, 다음 발행 때 실제 상태를 자동으로 확인합니다.'
         log('발행 실패', message)
+        process.exitCode = 1
         // 운영에 나가기 전이면 공개 파일을 되돌린다. 이미 푸시했다면 다음 실행의 재조정이 실제 배포 여부를 확인한다.
         if (swap && !pushed) {
           if (MODE === 'github') restoreFromGit()
           else swap.rollback()
         }
-        await sb.from('release_jobs').update({ status: 'failed', completed_at: new Date().toISOString(), error_summary: message }).in('id', ids).neq('status', 'superseded')
+        await sb.from('release_jobs').update({ status: 'failed', completed_at: new Date().toISOString(), error_summary: message }).in('id', ids).not('status', 'in', '(superseded,failed)')
+        // 실패한 묶음의 상태가 확정되지 않았으니 다음 묶음을 만들지 않는다
+        // (예: 내리기가 운영에 반영됐는데 DB 확정만 실패한 경우, 다음 묶음이 그 기사를 다시 공개하지 않게)
+        break
       }
     }
   } finally {

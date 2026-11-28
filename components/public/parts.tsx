@@ -25,7 +25,7 @@ export function Kicker({ category, type, plain = false }: { category?: Category 
 }
 
 /** 사진 틀: 원본 비율 그대로, 틀보다 길면 매트색 여백 (작품을 자르지 않는다) */
-export function PhotoBox({ image, ratio, size = 'thumb', className = '', priority = false }: { image: PublicImage; ratio: string; size?: 'thumb' | 'body'; className?: string; priority?: boolean }) {
+export function PhotoBox({ image, ratio, size = 'thumb', className = '', priority = false, alt = '', sizes = '(max-width: 60rem) 100vw, 50rem' }: { image: PublicImage; ratio: string; size?: 'thumb' | 'body'; className?: string; priority?: boolean; /** 목록 사진은 제목 링크와 겹치므로 기본 빈 값 */ alt?: string; sizes?: string }) {
   const v = size === 'thumb' ? image.thumb : image.body
   return (
     // 비율은 CSS 변수로: 화면 폭별로 lg:aspect-[…] 같은 클래스가 덮어쓸 수 있다
@@ -34,10 +34,10 @@ export function PhotoBox({ image, ratio, size = 'thumb', className = '', priorit
       <img
         src={v.src}
         srcSet={size === 'body' ? `${image.thumb.src} ${image.thumb.width}w, ${image.body.src} ${image.body.width}w` : undefined}
-        sizes={size === 'body' ? '(max-width: 60rem) 100vw, 50rem' : undefined}
+        sizes={size === 'body' ? sizes : undefined}
         width={v.width}
         height={v.height}
-        alt=""
+        alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         decoding="async"
@@ -48,8 +48,12 @@ export function PhotoBox({ image, ratio, size = 'thumb', className = '', priorit
 }
 
 /** 기사 사진 틀: 현장 사진은 틀에 꽉 채우고, 작품은 자르지 않고 매트 위에 온전히 */
-export function Thumb({ image, ratio, size = 'thumb', className = '', priority = false }: { image: PublicImage; ratio: string; size?: 'thumb' | 'body'; className?: string; priority?: boolean }) {
-  return <PhotoBox image={image} ratio={ratio} size={size} priority={priority} className={isArtwork(image) ? className : `${className} [&_img]:object-cover`} />
+export function Thumb({ className = '', ...props }: React.ComponentProps<typeof PhotoBox>) {
+  const { image, size = 'thumb' } = props
+  // 작품이거나 세로로 긴 사진(세로 글씨 수상작 등)은 가로 틀에서 잘리면 글씨가 끊기므로 매트 위에 온전히 보인다
+  const v = size === 'thumb' ? image.thumb : image.body
+  const keepWhole = isArtwork(image) || v.height > v.width
+  return <PhotoBox {...props} className={keepWhole ? className : `${className} [&_img]:object-cover`} />
 }
 
 /** 목록 한 줄: 사진(있으면) · 분야 · 제목 · 요약 · 날짜. 줄 전체를 누를 수 있다 */
@@ -115,11 +119,11 @@ export function PageTitle({ title, description, meta, lead }: { title: string; d
   )
 }
 
-/** 기자 인장: 성(姓) 한 글자를 붉은 낙관처럼. 바이라인·기자 소개에 쓰는 이 신문의 표식 */
+/** 기자 인장: 성(姓) 한 글자를 붉은 낙관처럼. 바이라인·기자 소개에 쓰는 이 신문의 표식 (글자 하나에 붓 글꼴을 받지 않도록 제목 명조) */
 export function Seal({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   const cls = { sm: 'size-8 text-[1.0625rem] border-[1.5px]', md: 'size-12 text-[1.5rem] border-2', lg: 'size-16 text-[2rem] border-2' }[size]
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-[5px] border-accent font-brush leading-none text-accent ${cls}`}>
+    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-[5px] border-accent font-serif font-bold leading-none text-accent ${cls}`}>
       {name.trim().slice(0, 1)}
     </span>
   )

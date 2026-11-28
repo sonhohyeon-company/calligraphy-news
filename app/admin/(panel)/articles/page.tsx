@@ -34,7 +34,9 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   if (sp.category && /^[0-9a-f-]{36}$/.test(sp.category)) q = q.eq('category_id', sp.category)
   if (sp.author && /^[0-9a-f-]{36}$/.test(sp.author)) q = q.eq('author_id', sp.author)
   if (sp.from && /^\d{4}-\d{2}-\d{2}$/.test(sp.from)) q = q.gte('updated_at', `${sp.from}T00:00:00+09:00`)
-  if (sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to)) q = q.lte('updated_at', `${sp.to}T23:59:59+09:00`)
+  // 끝 날짜는 그날 전체: 다음 날 00:00(한국 시간) 전까지 (23:59:59.5 같은 시각도 빠지지 않게)
+  const toEnd = sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to) ? Date.parse(`${sp.to}T00:00:00+09:00`) + 86400000 : NaN
+  if (!isNaN(toEnd)) q = q.lt('updated_at', new Date(toEnd).toISOString())
   // 기본은 최신 순: 발행일이 최근인 기사부터, 아직 발행 안 한 초안은 맨 위(작성일 최신 순)
   const sort = sp.sort === 'updated' || sp.sort === 'title' ? sp.sort : 'newest'
   q =

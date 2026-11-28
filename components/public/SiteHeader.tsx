@@ -4,9 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { formatDateWithWeekday } from '@/lib/dates'
+import { subscribeDay } from './client-widgets'
 
 // 머리 (디자인 v9, 신문식): 1면(홈)은 날짜 줄 + 가운데 큰 붓 제호 + 굵은 괘선의 분야 메뉴.
-// 안쪽 화면은 한 줄(작은 제호·메뉴·검색). PC 에서 메뉴 줄은 화면 위에 붙어 따라온다.
+// 안쪽 화면은 한 줄(작은 제호·메뉴·검색). PC 에서 메뉴 줄은 화면 위에 붙어 따라온다 (긴 화면 끝까지).
 // 휴대전화: 제호 · 검색·전체 메뉴 단추(전체 화면 창), 아래 분야 줄은 손가락으로 넘김.
 
 type Item = { href: string; name: string }
@@ -39,10 +40,9 @@ function BigMasthead({ name }: { name: string }) {
   return <span className="font-brush text-[4rem] leading-none">{name}</span>
 }
 
-const noop = () => () => {}
-/** 오늘 날짜(한국 시간). 정적 화면이라 브라우저에서만 채운다 */
+/** 오늘 날짜(한국 시간). 정적 화면이라 브라우저에서만 채우고, 자정이 지나면 바꾼다 */
 function Today() {
-  return useSyncExternalStore(noop, () => formatDateWithWeekday(new Date()), () => '')
+  return useSyncExternalStore(subscribeDay, () => formatDateWithWeekday(new Date()), () => '')
 }
 
 function Icon({ name }: { name: 'menu' | 'search' | 'close' | 'calendar' }) {
@@ -114,11 +114,25 @@ export function SiteHeader({ name, motto, registered, items }: { name: string; m
   const path = usePathname()
   const searchSheet = useRef<HTMLDialogElement>(null)
   const menuSheet = useRef<HTMLDialogElement>(null)
+  const strip = useRef<HTMLUListElement>(null)
   useEffect(() => {
     // 다른 화면으로 가면 열린 창을 닫는다
     searchSheet.current?.close()
     menuSheet.current?.close()
   }, [path])
+  useEffect(() => {
+    // 분야 줄: 오른쪽에 더 넘길 메뉴가 남아 있을 때만 끝을 흐리게 (끝까지 넘기면 마지막 메뉴도 또렷하게)
+    const el = strip.current
+    if (!el) return
+    const check = () => el.toggleAttribute('data-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2)
+    check()
+    el.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      el.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+  }, [])
 
   const isHome = path === '/'
   const today = Today()
@@ -128,11 +142,13 @@ export function SiteHeader({ name, motto, registered, items }: { name: string; m
   const navLink = 'relative flex items-center whitespace-nowrap font-semibold text-[#2b2e33] hover:text-accent aria-[current=page]:text-accent aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-[3px] aria-[current=page]:after:bg-accent'
 
   return (
-    <header className="bg-white">
+    // PC: 머리 전체가 화면 위에 붙고, 1면은 제호판 높이(15.5rem = 날짜 줄 2.5rem + 제호 13rem)만큼 위로 올려 메뉴 줄만 보이게 한다.
+    // (메뉴 줄만 sticky 로 두면 머리가 끝나는 곳에서 함께 밀려 올라간다) 제호판 높이를 바꾸면 이 값도 함께 바꾼다
+    <header className={`z-40 bg-white lg:sticky lg:bg-transparent ${isHome ? 'lg:-top-[15.5rem]' : 'lg:top-0'}`}>
       {/* 1면: 날짜 줄 + 가운데 큰 붓 제호 + 표어 (PC·태블릿) */}
       {isHome && (
         <div className="wrap hidden md:block">
-          <div className="flex items-center justify-between border-b border-line py-2 text-[0.875rem] text-muted">
+          <div className="flex items-center justify-between border-b border-line py-2 text-[0.875rem] text-muted lg:h-10 lg:py-0">
             <span className="min-w-[12rem]">{today}</span>
             {!registered && <span className="font-semibold text-accent">창간 준비 중</span>}
             <span className="flex min-w-[12rem] justify-end gap-4">
@@ -140,7 +156,7 @@ export function SiteHeader({ name, motto, registered, items }: { name: string; m
               <Link prefetch={false} href="/contact" className="hover:text-ink">기사 제보</Link>
             </span>
           </div>
-          <div className="py-7 text-center lg:py-9">
+          <div className="py-7 text-center lg:flex lg:h-[13rem] lg:flex-col lg:items-center lg:justify-center lg:py-0">
             <Link prefetch={false} href="/" aria-label={`${name} 첫 화면`} className="inline-block">
               <BigMasthead name={name} />
             </Link>
@@ -150,7 +166,7 @@ export function SiteHeader({ name, motto, registered, items }: { name: string; m
       )}
 
       {/* 메뉴 줄: 1면은 굵은 위 괘선, 안쪽 화면은 작은 제호와 함께. PC 에서 위에 붙어 따라온다 */}
-      <div className={`z-40 bg-white/95 backdrop-blur-sm lg:sticky lg:top-0 ${isHome ? 'md:border-t-0' : ''} border-b border-line`}>
+      <div className={`bg-white/95 backdrop-blur-sm ${isHome ? 'md:border-t-0' : ''} border-b border-line`}>
         <div className={`wrap flex min-h-14 flex-wrap items-center gap-x-4 md:gap-x-6 lg:gap-x-8 ${isHome ? 'md:border-t-[3px] md:border-ink' : ''}`}>
           <Link prefetch={false} href="/" aria-label={`${name} 첫 화면`} className={`flex shrink-0 items-center py-3 ${isHome ? 'md:hidden' : ''}`}>
             <Masthead name={name} />
@@ -192,7 +208,7 @@ export function SiteHeader({ name, motto, registered, items }: { name: string; m
 
       {/* 휴대전화·태블릿: 분야 줄 (손가락으로 넘김) */}
       <nav aria-label="분야 메뉴" className="border-b border-line lg:hidden">
-        <ul className="strip wrap gap-6">
+        <ul ref={strip} className="strip wrap gap-6 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] data-end:[mask-image:none]">
           {items.map((it) => (
             <li key={it.href} className="flex">
               <Link prefetch={false} href={it.href} aria-current={current(it.href) ? 'page' : undefined} className={`${navLink} min-h-11 min-w-11 justify-center text-[0.9688rem]`}>

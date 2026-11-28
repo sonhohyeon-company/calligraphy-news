@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import { Hahmlet } from 'next/font/google'
-import '@fontsource/song-myung/400.css'
 import './globals.css'
 import { getSite } from '@/lib/content/load'
 import { SITE_URL } from '@/lib/env'
@@ -24,7 +23,8 @@ export function generateMetadata(): Metadata {
 }
 
 // 확대 축소를 막지 않는다 (maximum-scale 미지정)
-// 글꼴: 본문은 기기 기본 한글 글꼴(내려받기 0), 제목은 Hahmlet 굵게 한 가지만(빌드 때 받아 자체 호스팅, 필요한 글자 구간만 내려받음)
+// 글꼴: 본문은 기기 기본 한글 글꼴(내려받기 0), 제목은 Hahmlet 굵게 한 가지만(빌드 때 받아 자체 호스팅, 필요한 글자 구간만 내려받음).
+// 붓 글꼴 Song Myung 은 쓰는 화면(1면 석문)에서만 불러온다 (app/(public)/page.tsx)
 const display = Hahmlet({ weight: '700', subsets: ['latin'], preload: false, display: 'swap', variable: '--font-display' })
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' }

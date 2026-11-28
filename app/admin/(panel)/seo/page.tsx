@@ -3,30 +3,29 @@ import { requireEditorPage } from '@/lib/security/auth'
 import { seoDescriptionDefault, seoTitleDefault } from '@/lib/admin/draft'
 import { countInternalLinks, sanitizeBody } from '@/lib/content/body'
 import type { RevisionRow } from '@/lib/admin/revision'
-import { siteSchema } from '@/lib/content/schema'
-import { DEFAULT_SITE } from '@/lib/content/site-defaults'
 import { indexingAllowed, SITE_URL, SITE_URL_CONFIGURED } from '@/lib/env'
 import { AI_SEARCH_BOTS, AI_TRAINING_BOTS } from '@/lib/seo/robots'
 import { AdminTitle, Notice } from '@/components/admin/ui'
 import { SettingsForm } from '@/components/admin/SettingsForm'
 import { loadSiteSettings } from '@/lib/admin/site-settings'
+import { allRows, inChunks } from '@/lib/admin/batch'
 
 export const metadata = { title: '검색 노출(SEO)' }
 
 export default async function SeoPage() {
   const { supabase, editor } = await requireEditorPage()
-  const settingsForm = await loadSiteSettings(supabase)
-  const [{ data: arts }, { data: settings }] = await Promise.all([
-    supabase.from('articles').select('id, slug, published_revision_id').eq('visibility', 'public'),
-    supabase.from('site_settings').select('data').eq('id', 1).single(),
+  const [settingsForm, arts] = await Promise.all([
+    loadSiteSettings(supabase),
+    allRows((from, to) => supabase.from('articles').select('id, slug, published_revision_id').eq('visibility', 'public').order('id').range(from, to)),
   ])
-  const site = siteSchema.catch(DEFAULT_SITE).parse({ ...DEFAULT_SITE, ...(settings?.data as object) })
-  const ids = (arts ?? []).map((a) => a.published_revision_id).filter(Boolean)
-  const { data: revs } = ids.length ? await supabase.from('article_revisions').select('*').in('id', ids) : { data: [] }
-  const rows = (arts ?? []).map((a) => {
-    const r = (revs ?? []).find((x) => x.id === a.published_revision_id) as RevisionRow
+  const site = settingsForm.site
+  const revs = await inChunks(arts.map((a) => a.published_revision_id), (ids) => supabase.from('article_revisions').select('*').in('id', ids))
+  const revById = new Map(revs.map((r) => [r.id as string, r as RevisionRow]))
+  const rows = arts.flatMap((a) => {
+    const r = revById.get(a.published_revision_id)
+    if (!r) return []
     const d = { seoTitle: r.seo_title, title: r.title, seoDescription: r.seo_description, summary: r.summary, body: r.body_json }
-    return { a, r, title: seoTitleDefault(d, site.name), desc: seoDescriptionDefault(d) }
+    return [{ a, r, title: seoTitleDefault(d, site.name), desc: seoDescriptionDefault(d) }]
   })
   const issues = (x: (typeof rows)[number]) => {
     const out: string[] = []

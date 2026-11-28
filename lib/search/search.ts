@@ -96,7 +96,7 @@ export function search(docs: SearchDoc[], query: string, opts: SearchOptions = {
 
   return scored
     .sort((a, b) =>
-      opts.sort === 'latest' ? b.d.date.localeCompare(a.d.date) : b.s - a.s || b.d.date.localeCompare(a.d.date),
+      opts.sort === 'latest' ? Date.parse(b.d.date) - Date.parse(a.d.date) : b.s - a.s || Date.parse(b.d.date) - Date.parse(a.d.date),
     )
     .map((x) => x.d)
 }

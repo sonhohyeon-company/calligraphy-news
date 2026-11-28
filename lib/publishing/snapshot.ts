@@ -65,8 +65,9 @@ export function revisionToPublic(input: {
     categorySlug: input.categorySlug,
     type: r.article_type,
     authorSlug: input.authorSlug,
-    publishedAt: input.publishedAt,
-    modifiedAt: input.modifiedAt,
+    // 시각 표기를 하나로 (UTC ‘…Z’): DB 값의 자리수·시간대 표기가 달라도 스냅샷은 같은 꼴
+    publishedAt: new Date(input.publishedAt).toISOString(),
+    modifiedAt: new Date(input.modifiedAt).toISOString(),
     image: photos.find((p) => p.id === r.representative_media_id) ?? null,
     photos,
     sources: (r.sources ?? []).filter((s) => s.isPublic !== false && s.name.trim()).map((s) => ({ name: s.name.trim(), url: s.url, type: s.type })),

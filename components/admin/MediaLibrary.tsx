@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { deleteMedia, updateMedia } from '@/app/admin/actions'
+import { OFFLINE_ACTION, OFFLINE_SAVE } from '@/lib/admin/errors'
 import { RIGHTS_LABEL, type MediaRow } from '@/lib/admin/revision'
 import { formatBytes } from '@/lib/image/validate'
 import { MediaUploader } from './MediaUploader'
@@ -123,11 +124,15 @@ function MediaCard({ m, url, used }: { m: MediaRow; url?: string; used: number }
               onClick={() => {
                 if (!confirm('이 사진을 보관함에서 지울까요? 되돌릴 수 없습니다.')) return
                 start(async () => {
-                  const r = await deleteMedia(m.id)
-                  setMsg(r.ok ? '지웠습니다.' : r.message)
-                  if (r.ok) {
-                    dialogRef.current?.close()
-                    router.refresh()
+                  try {
+                    const r = await deleteMedia(m.id)
+                    setMsg(r.ok ? '지웠습니다.' : r.message)
+                    if (r.ok) {
+                      dialogRef.current?.close()
+                      router.refresh()
+                    }
+                  } catch {
+                    setMsg(OFFLINE_ACTION)
                   }
                 })
               }}
@@ -145,8 +150,12 @@ function MediaCard({ m, url, used }: { m: MediaRow; url?: string; used: number }
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await updateMedia(m.id, f)
-                  setMsg(r.ok ? '저장했습니다. 이미 쓴 기사의 사진 설명은 각 기사에서 따로 고칩니다.' : r.message)
+                  try {
+                    const r = await updateMedia(m.id, f)
+                    setMsg(r.ok ? '저장했습니다. 이미 쓴 기사의 사진 설명은 각 기사에서 따로 고칩니다.' : r.message)
+                  } catch {
+                    setMsg(OFFLINE_SAVE)
+                  }
                 })
               }
             >

@@ -22,12 +22,15 @@ function renderText(node: BodyNode, key: number): ReactNode {
   return <Fragment key={key}>{out}</Fragment>
 }
 
-function renderNodes(nodes: BodyNode[] | undefined, images: Map<string, PublicImage>): ReactNode {
-  return nodes?.map((n, i) => renderNode(n, i, images))
+type Scope = 'col' | 'row'
+
+function renderNodes(nodes: BodyNode[] | undefined, images: Map<string, PublicImage>, scope?: Scope): ReactNode {
+  return nodes?.map((n, i) => renderNode(n, i, images, scope))
 }
 
-function renderNode(n: BodyNode, key: number, images: Map<string, PublicImage>): ReactNode {
-  const kids = () => renderNodes(n.content, images)
+/** scope: 표 머리 줄(thead)의 제목 칸은 열 제목(col), 본문 줄의 제목 칸은 행 제목(row) */
+function renderNode(n: BodyNode, key: number, images: Map<string, PublicImage>, scope?: Scope): ReactNode {
+  const kids = () => renderNodes(n.content, images, scope)
   switch (n.type) {
     case 'text':
       return renderText(n, key)
@@ -58,8 +61,8 @@ function renderNode(n: BodyNode, key: number, images: Map<string, PublicImage>):
       return (
         <div key={key} className="table-wrap" role="region" aria-label="표 (좌우로 밀어서 보기)" tabIndex={0}>
           <table>
-            {headRow && <thead>{renderNode(headRow, 0, images)}</thead>}
-            <tbody>{renderNodes(bodyRows, images)}</tbody>
+            {headRow && <thead>{renderNode(headRow, 0, images, 'col')}</thead>}
+            <tbody>{renderNodes(bodyRows, images, 'row')}</tbody>
           </table>
         </div>
       )
@@ -72,7 +75,7 @@ function renderNode(n: BodyNode, key: number, images: Map<string, PublicImage>):
       const colSpan = typeof n.attrs?.colspan === 'number' ? n.attrs.colspan : undefined
       const rowSpan = typeof n.attrs?.rowspan === 'number' ? n.attrs.rowspan : undefined
       return (
-        <Tag key={key} colSpan={colSpan} rowSpan={rowSpan} scope={Tag === 'th' ? 'col' : undefined}>
+        <Tag key={key} colSpan={colSpan} rowSpan={rowSpan} scope={Tag === 'th' ? scope : undefined}>
           {/* 셀 안의 문단은 줄 간격만 유지 */}
           {n.content?.map((c, i) => (c.type === 'paragraph' ? <div key={i}>{renderNodes(c.content, images)}</div> : renderNode(c, i, images)))}
         </Tag>

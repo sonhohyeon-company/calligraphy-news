@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { getEditor, type Editor } from '@/lib/security/auth'
 import { createSupabaseServer, supabaseConfigured } from '@/lib/supabase/server'
 import { toActionError, type ActionError } from '@/lib/admin/errors'
-import { defaultSlug, normalizeDraft, emptyEvent } from '@/lib/admin/draft'
+import { defaultSlug, normalizeDraft, emptyEvent, InvalidInput } from '@/lib/admin/draft'
 import { SLUG_RE, siteSchema } from '@/lib/content/schema'
 import { PRESETS } from '@/lib/admin/presets'
 import { DEFAULT_SITE } from '@/lib/content/site-defaults'
@@ -27,12 +27,28 @@ async function withEditor<T>(fn: (sb: Sb, editor: Editor) => Promise<Result<T>>,
     if (opts.admin && editor.role !== 'admin') return { ok: false, code: 'FORBIDDEN', message: '발행인(관리자) 권한이 필요한 작업입니다.' }
     return await fn(supabase, editor)
   } catch (e) {
-    if (e instanceof z.ZodError) return { ok: false, code: 'INVALID', message: e.issues.map((i) => i.message).join(' / ') }
+    if (e instanceof InvalidInput) return { ok: false, code: 'INVALID', message: e.message }
+    if (e instanceof z.ZodError) return { ok: false, code: 'INVALID', message: [...new Set(e.issues.map(issueKo))].slice(0, 3).join(' / ') }
     if (e instanceof Error && /사진|주소/.test(e.message) && !/fetch/.test(e.message)) return { ok: false, code: 'INVALID', message: e.message }
     const mapped = toActionError(e)
     if (mapped.code === 'UNKNOWN') console.error('[편집국 작업 오류]', e instanceof Error ? e.message : e) // 서버 로그 (비밀값 없음)
     return mapped
   }
+}
+
+// 입력 검증 오류를 편집인이 알아볼 수 있게: 칸 이름 + 한국어 설명
+const FIELD_KO: Record<string, string> = {
+  title: '제목', subtitle: '부제', summary: '요약', slug: '기사 주소', keyPoints: '핵심 내용', seoTitle: '검색 제목', seoDescription: '검색 설명',
+  photos: '사진 정보', sources: '출처', event: '행사·공모전 정보', corrections: '정정 기록', tags: '주제어', originalBasis: '취재·검증 근거',
+  conflictOfInterest: '이해관계 표시', internalMemo: '내부 메모', alt: '사진 설명', caption: '캡션', transcription: '석문',
+}
+function issueKo(i: z.core.$ZodIssue): string {
+  const label = [...i.path].reverse().map(String).find((p) => FIELD_KO[p]) ?? ''
+  const name = label ? `${FIELD_KO[label]}: ` : ''
+  if (/[가-힣]/.test(i.message)) return `${name}${i.message}`
+  if (i.code === 'too_big') return `${name}${'maximum' in i ? `${String(i.maximum)}자(개) 이하로 줄여 주세요.` : '너무 깁니다.'}`
+  if (i.code === 'too_small') return `${name}내용을 입력하세요.`
+  return `${name}형식이 올바르지 않습니다.`
 }
 
 function fail(e: unknown): never {
@@ -62,7 +78,7 @@ export async function signIn(_prev: unknown, form: FormData): Promise<{ error?: 
 
 export async function signOut() {
   const supabase = await createSupabaseServer()
-  await supabase.auth.signOut()
+  await supabase.auth.signOut({ scope: 'local' })
   redirect('/admin/login?reason=signed-out')
 }
 
@@ -91,7 +107,10 @@ export async function createArticle(form: FormData) {
       event: type === 'contest' || type === 'exhibition' ? emptyEvent() : null,
     })
     const { error: e2 } = await sb.rpc('save_article_draft', { p_article_id: id, p_expected_version: art!.version, p_payload: payload })
-    if (e2) fail(e2)
+    if (e2) {
+      await sb.rpc('trash_article', { p_article_id: id }) // 다시 시도할 때 빈 기사가 쌓이지 않게
+      fail(e2)
+    }
     return { ok: true as const, id }
   })
   if (!res.ok) redirect(`/admin/articles/new?error=${res.code === 'FORBIDDEN' ? 'forbidden' : 'failed'}`)
@@ -101,6 +120,7 @@ export async function createArticle(form: FormData) {
 export async function saveDraft(articleId: string, expectedVersion: number, payload: unknown) {
   return withEditor(async (sb) => {
     z.uuid().parse(articleId)
+    z.number().int().positive().parse(expectedVersion)
     const draft = normalizeDraft(payload)
     const { data, error } = await sb.rpc('save_article_draft', { p_article_id: articleId, p_expected_version: expectedVersion, p_payload: draft })
     if (error) fail(error)
@@ -114,6 +134,7 @@ const TARGETS = ['public', 'withdrawn', 'trashed'] as const
 export async function requestRelease(articleId: string, expectedVersion: number, target: (typeof TARGETS)[number], idempotencyKey: string) {
   return withEditor(async (sb) => {
     z.uuid().parse(articleId)
+    z.number().int().positive().parse(expectedVersion)
     z.enum(TARGETS).parse(target)
     z.string().min(8).max(100).parse(idempotencyKey)
     const { data, error } = await sb.rpc('request_release', {
@@ -272,9 +293,24 @@ export async function registerMedia(input: unknown) {
   })
 }
 
+// 사진 정보 일부만 고칠 때: 기본값('')이 없는 스키마로 읽어 보낸 칸만 바꾼다
+// (zod 의 .partial() 은 .default('') 를 그대로 적용해, 권한만 바꿔도 설명·캡션이 빈칸으로 덮이던 문제)
+const mediaPatchSchema = z
+  .object({
+    alt: z.string().max(300),
+    caption: z.string().max(500),
+    artworkTitle: z.string().max(200),
+    artist: z.string().max(100),
+    source: z.string().max(300),
+    photographer: z.string().max(100),
+    rightsStatus: z.enum(['unknown', 'permitted', 'own', 'public_domain']),
+    rightsNote: z.string().max(500),
+  })
+  .partial()
+
 export async function updateMedia(id: string, input: unknown) {
   return withEditor(async (sb) => {
-    const m = mediaMetaSchema.partial().parse(input)
+    const m = mediaPatchSchema.parse(input)
     const patch: Record<string, string> = {}
     const map = { alt: 'alt', caption: 'caption', artworkTitle: 'artwork_title', artist: 'artist', source: 'source', photographer: 'photographer', rightsStatus: 'rights_status', rightsNote: 'rights_note' } as const
     for (const [k, col] of Object.entries(map)) {
@@ -295,7 +331,14 @@ export async function deleteMedia(id: string) {
     // 파일 삭제는 발행인 권한(Storage 정책). 권한이 없으면 파일은 남고 DB 기록만 지워진다 (정리 안내 참조)
     // 해시 파일 이름만 지운다 (기록이 조작돼도 다른 경로의 파일을 지우지 않게)
     const keys = ((m?.variants ?? []) as { key: string }[]).map((v) => v.key).filter((k) => /^[a-f0-9]{64}\.(webp|jpg|png)$/.test(k))
-    if (keys.length) await sb.storage.from('media').remove(keys)
+    // 같은 내용으로 다시 만든 파일은 이름(해시)이 같아 다른 사진 기록과 공유될 수 있다 → 아직 쓰는 파일은 남긴다
+    const unused: string[] = []
+    for (const key of keys) {
+      // jsonb 포함 검사는 JSON 문자열로 넘겨야 한다 (배열을 그대로 넘기면 잘못 직렬화된다). 조회가 실패하면 지우지 않는다
+      const { data: others, error: lookupError } = await sb.from('media').select('id').filter('variants', 'cs', JSON.stringify([{ key }])).limit(1)
+      if (!lookupError && others && others.length === 0) unused.push(key)
+    }
+    if (unused.length) await sb.storage.from('media').remove(unused)
     revalidatePath('/admin/media')
     return { ok: true as const }
   })
@@ -387,14 +430,17 @@ export async function saveSettings(data: unknown, expectedVersion: number) {
 
 /** 신문 첫 화면 꾸미기: 머리기사·이 주의 작품 (빈 값 = 자동) */
 export async function saveHomeSettings(input: unknown) {
-  return withEditor(
+  return withEditor<object>(
     async (sb) => {
       const id = z.uuid().or(z.literal(''))
       const h = z.object({ featuredArticleId: id, featuredWorkId: id }).parse(input)
-      const { data: row } = await sb.from('site_settings').select('data, version').eq('id', 1).single()
-      const next = { ...DEFAULT_SITE, ...(row?.data as object), ...h }
-      const { error } = await sb.from('site_settings').update({ data: next, version: (row?.version ?? 1) + 1, updated_at: new Date().toISOString() }).eq('id', 1)
+      const { data: row, error: readError } = await sb.from('site_settings').select('data, version').eq('id', 1).single()
+      if (readError || !row) fail(readError ?? new Error('NOT_FOUND'))
+      const next = { ...DEFAULT_SITE, ...(row.data as object), ...h }
+      // 읽은 뒤 다른 곳에서 설정이 바뀌었으면 덮어쓰지 않는다 (버전 조건)
+      const { data: rows, error } = await sb.from('site_settings').update({ data: next, version: row.version + 1, updated_at: new Date().toISOString() }).eq('id', 1).eq('version', row.version).select('id')
       if (error) fail(error)
+      if (!rows?.length) return { ok: false as const, code: 'CONFLICT', message: '다른 곳에서 설정이 먼저 바뀌었습니다. 페이지를 새로 고친 뒤 다시 고르세요.' }
       revalidatePath('/admin', 'layout')
       return { ok: true as const }
     },

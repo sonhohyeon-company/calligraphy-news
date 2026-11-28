@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getJobStatus, requestRelease, saveDraft, updateMedia } from '@/app/admin/actions'
 import { draftChecks, emptyEvent, extractKeyPoints, seoDescriptionDefault, seoTitleDefault, type Check, type Draft, type DraftPhoto } from '@/lib/admin/draft'
 import type { MediaRow } from '@/lib/admin/revision'
-import { ARTICLE_TYPE_LABEL, SOURCE_TYPES, SOURCE_TYPE_LABEL } from '@/lib/content/schema'
+import { ARTICLE_TYPE_LABEL, SLUG_RE, SOURCE_TYPES, SOURCE_TYPE_LABEL } from '@/lib/content/schema'
 import { bodyToText, sanitizeBody } from '@/lib/content/body'
 import { formatDateTime, kstDateString } from '@/lib/dates'
 import { JOB_TEXT } from '../ui'
@@ -32,7 +32,7 @@ export type EditorInit = {
   siteUrl: string
   otherTitles: string[]
   otherDescriptions: string[]
-  activeJob: { id: string; status: string } | null
+  activeJob: { id: string; status: string; error?: string | null } | null
   updatedAt: string
 }
 
@@ -52,6 +52,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
   const [media, setMedia] = useState<Record<string, MediaRow>>(() => Object.fromEntries(init.media.map((m) => [m.id, m])))
   const [save, setSave] = useState<SaveState>({ kind: 'saved', at: init.updatedAt })
   const [recovery, setRecovery] = useState<Recovery | null>(null)
+  const [restoreKey, setRestoreKey] = useState(0)
   const [showCompare, setShowCompare] = useState(false)
   const [job, setJob] = useState<{ id: string; status: string; error?: string | null } | null>(init.activeJob)
   const [jobMessage, setJobMessage] = useState('')
@@ -84,7 +85,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
       timerRef.current = setTimeout(() => void save(manual), 500)
       return false
     }
-    if (!dirtyRef.current && !manual) return true
+    if (!dirtyRef.current) return true
     savingRef.current = true
     const snapshot = draftRef.current
     setSave({ kind: 'saving' })
@@ -113,7 +114,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
     }
     // 저장 실패: '저장 완료'로 표시하지 않는다. 이 창에 한해 임시 보관해 둔다.
     try {
-      sessionStorage.setItem(recoveryKey(init.articleId), JSON.stringify({ baseVersion: versionRef.current, savedAt: new Date().toISOString(), draft: snapshot } satisfies Recovery))
+      sessionStorage.setItem(recoveryKey(init.articleId), JSON.stringify({ baseVersion: versionRef.current, savedAt: new Date().toISOString(), draft: draftRef.current } satisfies Recovery))
     } catch {}
     if (res.code === 'CONFLICT') {
       blockedRef.current = true
@@ -131,6 +132,21 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
     return false
   }, [init.articleId])
 
+  /** 지금 화면 내용이 모두 저장될 때까지 기다린다. 저장이 막히거나 실패하면 false */
+  const flush = useCallback(async () => {
+    for (let i = 0; i < 40; i++) {
+      if (blockedRef.current) return false
+      if (savingRef.current || composingRef.current) {
+        await new Promise((r) => setTimeout(r, 250))
+        continue
+      }
+      if (!dirtyRef.current) return true
+      const ok = await doSave(true)
+      if (!ok && !savingRef.current && !composingRef.current) return false
+    }
+    return !dirtyRef.current && !savingRef.current
+  }, [doSave])
+
   const update = useCallback((patch: Partial<Draft> | ((d: Draft) => Draft)) => {
     setDraft((d) => {
       const next = typeof patch === 'function' ? patch(d) : { ...d, ...patch }
@@ -138,10 +154,16 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
       return next
     })
     dirtyRef.current = true
+    if (blockedRef.current) {
+      // 충돌로 자동 저장이 멈춘 동안 고친 내용도 이 창에 계속 보관한다 (최신 내용 불러오기 뒤 비교·복원용)
+      try {
+        sessionStorage.setItem(recoveryKey(init.articleId), JSON.stringify({ baseVersion: versionRef.current, savedAt: new Date().toISOString(), draft: draftRef.current } satisfies Recovery))
+      } catch {}
+    }
     if (!blockedRef.current) setSave((s) => (s.kind === 'saving' ? s : { kind: 'dirty' }))
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => void doSave(), AUTOSAVE_MS)
-  }, [doSave])
+  }, [doSave, init.articleId])
 
   // 이전에 저장 못 한 내용이 이 창에 남아 있는지 확인
   useEffect(() => {
@@ -202,10 +224,16 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
   }
   const setPhoto = (id: string, p: Partial<DraftPhoto>) => update((d) => ({ ...d, photos: d.photos.map((x) => (x.mediaId === id ? { ...x, ...p } : x)) }))
   const removePhoto = (id: string) =>
+    confirmBrowser('이 사진을 기사에서 뺄까요? 이 기사에 적은 사진 설명·캡션·석문도 함께 지워집니다.') &&
     update((d) => ({ ...d, photos: d.photos.filter((x) => x.mediaId !== id), representativeMediaId: d.representativeMediaId === id ? (d.photos.find((x) => x.mediaId !== id)?.mediaId ?? '') : d.representativeMediaId }))
   const setRights = async (m: MediaRow, rights: MediaRow['rights_status']) => {
     setMedia((s) => ({ ...s, [m.id]: { ...m, rights_status: rights } }))
-    const r = await updateMedia(m.id, { rightsStatus: rights })
+    let r: Awaited<ReturnType<typeof updateMedia>>
+    try {
+      r = await updateMedia(m.id, { rightsStatus: rights })
+    } catch {
+      r = { ok: false, code: 'UNAVAILABLE', message: '연결이 끊겨 저장하지 못했습니다. 다시 선택해 주세요.' }
+    }
     setRightsMsg((s) => ({ ...s, [m.id]: r.ok ? '저장했습니다.' : r.message }))
     if (!r.ok) setMedia((s) => ({ ...s, [m.id]: m }))
   }
@@ -236,8 +264,12 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
   const jobRunning = job && ['queued', 'building', 'deploying'].includes(job.status)
 
   const openConfirm = async (target: 'public' | 'withdrawn') => {
-    const saved = await doSave(true)
-    if (!saved) return
+    // 마지막 입력까지 저장된 판을 확인 창에 보여 주고 그 판을 발행한다 (저장 중 입력이 빠지지 않게)
+    setJobMessage('')
+    if (!(await flush())) {
+      setJobMessage('아직 저장되지 않은 내용이 있어 발행 창을 열지 않았습니다. 위쪽 저장 상태를 확인한 뒤 다시 눌러 주세요.')
+      return
+    }
     if (target === 'public') setTried(true)
     idemRef.current = crypto.randomUUID()
     setConfirm(target)
@@ -249,7 +281,12 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
     const target = confirm
     dialogRef.current?.close()
     setJobMessage('발행 요청을 보내는 중…')
-    const r = await requestRelease(init.articleId, versionRef.current, target, idemRef.current)
+    let r: Awaited<ReturnType<typeof requestRelease>>
+    try {
+      r = await requestRelease(init.articleId, versionRef.current, target, idemRef.current)
+    } catch {
+      r = { ok: false, code: 'UNAVAILABLE', message: '연결이 끊겨 발행 요청을 보내지 못했습니다. 다시 눌러 주세요. (같은 요청이 두 번 들어가지 않습니다)' }
+    }
     if (!r.ok) {
       setJobMessage(r.message)
       return
@@ -284,7 +321,23 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
             <SaveIndicator save={save} onRetry={() => { blockedRef.current = false; void doSave(true) }} />
           </div>
           <div className="ml-auto flex items-center gap-2 sm:ml-0">
-            <Link href={`/admin/articles/${init.articleId}/preview`} target="_blank" className="btn" onClick={() => void doSave(true)}>미리보기</Link>
+            <Link
+              href={`/admin/articles/${init.articleId}/preview`}
+              target="_blank"
+              className="btn"
+              onClick={(e) => {
+                if (!dirtyRef.current && !savingRef.current) return // 저장할 것이 없으면 그대로 연다
+                e.preventDefault()
+                const url = `/admin/articles/${init.articleId}/preview`
+                const w = window.open('about:blank', '_blank')
+                void flush().then((ok) => {
+                  if (w) w.location.href = url
+                  if (!ok) setJobMessage('저장하지 못한 내용이 있어 미리보기에는 마지막으로 저장된 내용이 보입니다.')
+                })
+              }}
+            >
+              미리보기
+            </Link>
             <button type="button" className="btn btn-primary min-w-28" disabled={Boolean(jobRunning) || save.kind === 'conflict'} onClick={() => void openConfirm('public')}>
               {isPublic ? '수정 내용 발행' : '기사 발행'}
             </button>
@@ -310,6 +363,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
                 <button type="button" className="btn btn-primary" onClick={() => {
                   if (!confirmBrowser('보관한 내용으로 바꾸고 저장할까요? 지금 화면의 내용은 바뀝니다.')) return
                   update(recovery.draft)
+                  setRestoreKey((k) => k + 1) // 본문 편집기는 처음 한 번만 내용을 읽으므로 새로 그린다
                   setRecovery(null)
                 }}>보관한 내용으로 바꾸기</button>
                 <button type="button" className="btn btn-danger" onClick={() => {
@@ -341,6 +395,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
               <textarea
                 id="title"
                 rows={1}
+                maxLength={200}
                 value={draft.title}
                 onChange={(e) => update({ title: e.target.value.replace(/\n/g, ' ') })}
                 onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
@@ -349,11 +404,11 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
               />
             </Field>
             <Field label="부제 (선택)" labelHidden id="subtitle">
-              <input id="subtitle" value={draft.subtitle} onChange={(e) => update({ subtitle: e.target.value })} placeholder="부제 (선택)" className="mt-3 block w-full rounded-md border-0 bg-transparent p-0 text-[1.1875rem] text-muted placeholder:text-[#a9afb9] md:text-[1.25rem]" />
+              <input id="subtitle" maxLength={300} value={draft.subtitle} onChange={(e) => update({ subtitle: e.target.value })} placeholder="부제 (선택)" className="mt-3 block w-full rounded-md border-0 bg-transparent p-0 text-[1.1875rem] text-muted placeholder:text-[#a9afb9] md:text-[1.25rem]" />
             </Field>
             <div className="mt-5">
               <label htmlFor="summary" className="label">요약 <span className="font-normal text-muted">(선택 · 목록과 검색 결과에 보이는 2~3문장)</span></label>
-              <textarea id="summary" className="input border-transparent bg-mat" rows={2} value={draft.summary} onChange={(e) => update({ summary: e.target.value })} />
+              <textarea id="summary" maxLength={600} className="input border-transparent bg-mat" rows={2} value={draft.summary} onChange={(e) => update({ summary: e.target.value })} />
             </div>
 
             <section aria-label="본문" id="section-3" className="mt-8 border-t border-line pt-6">
@@ -361,8 +416,9 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
               <MediaUploader ref={uploaderRef} auto compact onUploaded={(m) => attach(m)} />
               <div className="mt-2">
                 <RichEditor
+                  key={restoreKey}
                   ref={bodyRef}
-                  initial={init.draft.body}
+                  initial={draft.body}
                   onChange={(body) => update({ body })}
                   photoUrls={photoUrls}
                   onPhoto={() => uploaderRef.current?.pick()}
@@ -403,7 +459,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
           </div>
 
           {isEvent && (
-            <section aria-labelledby="section-ev-title" id="section-ev" className="card space-y-4 p-5 md:px-8 md:py-6">
+            <section aria-labelledby="section-ev-title" id="section-ev" className="card space-y-4 px-5 py-6 md:px-10 md:py-8">
               <h2 id="section-ev-title" className="card-title">{draft.type === 'contest' ? '공모전 정보 (일정표에 실립니다)' : '전시·행사 정보 (일정표에 실립니다)'}</h2>
               <p className="hint -mt-2 mb-2">포스터 사진 안의 정보도 여기에 글자로 적어 주세요. 독자와 검색엔진이 읽을 수 있습니다. 날짜는 한국 시간 기준입니다.</p>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -411,7 +467,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
                   <Field label="주최 기관" id="ev-org"><input id="ev-org" className="input" value={draft.event?.organizer ?? ''} onChange={(e) => setEvent({ organizer: e.target.value })} /></Field>
                   <Field label={draft.type === 'contest' ? '접수 시작일' : '시작일'} id="ev-start"><input id="ev-start" type="date" className="input" value={draft.event?.startDate ?? ''} onChange={(e) => setEvent({ startDate: e.target.value })} /></Field>
                   <Field label={draft.type === 'contest' ? '접수 마감일' : '종료일'} id="ev-end"><input id="ev-end" type="date" className="input" value={draft.event?.endDate ?? ''} onChange={(e) => setEvent({ endDate: e.target.value })} /></Field>
-                  <Field label="공식 안내 주소" id="ev-url"><input id="ev-url" type="url" className="input" value={draft.event?.officialUrl ?? ''} onChange={(e) => setEvent({ officialUrl: e.target.value.trim() })} placeholder="https://" /></Field>
+                  <Field label="공식 안내 주소" id="ev-url"><input id="ev-url" type="url" maxLength={2000} className="input" value={draft.event?.officialUrl ?? ''} onChange={(e) => setEvent({ officialUrl: e.target.value.trim() })} onBlur={(e) => setEvent({ officialUrl: withScheme(e.target.value) })} placeholder="https://" /></Field>
                 </div>
                 <details>
                   <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-accent">더 적기 (마감 시각·장소·대상·문의·확인일)</summary>
@@ -492,7 +548,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
               </label>
               {draft.isOriginal && (
                 <Field label="취재·검증 근거" id="originalBasis" hint="예: 11월 20일 전시장 현장 취재, 작가 전화 인터뷰. 보도자료를 그대로 옮긴 글은 자체 기사가 아닙니다." error={fieldError('originalBasis')}>
-                  <textarea id="originalBasis" className="input" rows={2} value={draft.originalBasis} onChange={(e) => update({ originalBasis: e.target.value })} />
+                  <textarea id="originalBasis" maxLength={1000} className="input" rows={2} value={draft.originalBasis} onChange={(e) => update({ originalBasis: e.target.value })} />
                 </Field>
               )}
           </section>
@@ -504,10 +560,10 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
               <div className="space-y-4 pb-6">
                 <SourcesEditor sources={draft.sources} onChange={(sources) => update({ sources })} />
             <Field label="이해관계 표시 (선택)" id="coi" hint="발행인·편집인이 관계된 단체·행사를 다룰 때 기사에 공개됩니다. 예: 발행인은 이 공모전 주최 협회의 회원입니다.">
-              <input id="coi" className="input" value={draft.conflictOfInterest} onChange={(e) => update({ conflictOfInterest: e.target.value })} />
+              <input id="coi" maxLength={500} className="input" value={draft.conflictOfInterest} onChange={(e) => update({ conflictOfInterest: e.target.value })} />
             </Field>
             <Field label="내부 메모 (공개되지 않음)" id="memo">
-              <textarea id="memo" className="input" rows={2} value={draft.internalMemo} onChange={(e) => update({ internalMemo: e.target.value })} />
+              <textarea id="memo" maxLength={2000} className="input" rows={2} value={draft.internalMemo} onChange={(e) => update({ internalMemo: e.target.value })} />
             </Field>
               </div>
             </details>
@@ -528,8 +584,8 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
                 ))}
               </ul>
               <div className="mt-3 grid grid-cols-1 gap-3 rounded border border-line-strong bg-white p-4">
-                <Field label="정정 사유" id="cr-reason"><input id="cr-reason" className="input" value={newCorrection.reason} onChange={(e) => setNewCorrection((s) => ({ ...s, reason: e.target.value }))} placeholder="예: 행사 장소 정정" /></Field>
-                <Field label="정정 내용" id="cr-content"><textarea id="cr-content" className="input" rows={2} value={newCorrection.content} onChange={(e) => setNewCorrection((s) => ({ ...s, content: e.target.value }))} placeholder="예: 전시 장소를 ‘A갤러리’에서 ‘B갤러리’로 바로잡습니다." /></Field>
+                <Field label="정정 사유" id="cr-reason"><input id="cr-reason" maxLength={300} className="input" value={newCorrection.reason} onChange={(e) => setNewCorrection((s) => ({ ...s, reason: e.target.value }))} placeholder="예: 행사 장소 정정" /></Field>
+                <Field label="정정 내용" id="cr-content"><textarea id="cr-content" maxLength={2000} className="input" rows={2} value={newCorrection.content} onChange={(e) => setNewCorrection((s) => ({ ...s, content: e.target.value }))} placeholder="예: 전시 장소를 ‘A갤러리’에서 ‘B갤러리’로 바로잡습니다." /></Field>
                 <button type="button" className="btn" disabled={!newCorrection.content.trim()} onClick={() => {
                   update((d) => ({ ...d, corrections: [...d.corrections, { date: kstDateString(), reason: newCorrection.reason.trim(), content: newCorrection.content.trim() }] }))
                   setNewCorrection({ reason: '', content: '' })
@@ -541,7 +597,7 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
             <details className="group px-4">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden" id="seo-title">검색 노출 설정 (선택, 비워 두면 자동)</summary>
               <div className="space-y-4 pb-6">
-                <SeoPanel draft={draft} update={update} siteName={init.siteName} siteUrl={init.siteUrl} slugLocked={init.slugLocked} />
+                <SeoPanel key={restoreKey} draft={draft} update={update} siteName={init.siteName} siteUrl={init.siteUrl} slugLocked={init.slugLocked} slugBusy={Boolean(jobRunning)} />
               </div>
             </details>
           </div>
@@ -600,6 +656,12 @@ export function ArticleEditor({ init, heading }: { init: EditorInit; heading: st
       </dialog>
     </div>
   )
+}
+
+/** 'www.example.kr' 처럼 앞부분을 빼고 적은 주소에 https:// 를 붙인다 */
+function withScheme(v: string) {
+  const t = v.trim()
+  return t && !/^[a-z][a-z0-9+.-]*:/i.test(t) && /^[\w-]+(\.[\w-]+)+/.test(t) ? `https://${t}` : t
 }
 
 function confirmBrowser(msg: string) {
@@ -695,11 +757,11 @@ function SourcesEditor({ sources, onChange }: { sources: Draft['sources']; onCha
             </div>
             <div>
               <label htmlFor={`src-name-${i}`} className="label">자료 이름</label>
-              <input id={`src-name-${i}`} aria-label={`출처 ${i + 1} 이름`} className="input" value={s.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="예: ○○협회 공지 ‘공모전 당선작 발표’" />
+              <input id={`src-name-${i}`} maxLength={200} aria-label={`출처 ${i + 1} 이름`} className="input" value={s.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="예: ○○협회 공지 ‘공모전 당선작 발표’" />
             </div>
             <div>
               <label htmlFor={`src-url-${i}`} className="label">주소 <span className="font-normal text-muted">(있으면)</span></label>
-              <input id={`src-url-${i}`} aria-label={`출처 ${i + 1} 주소`} className="input" value={s.url} onChange={(e) => set(i, { url: e.target.value.trim() })} placeholder="https://" />
+              <input id={`src-url-${i}`} maxLength={2000} aria-label={`출처 ${i + 1} 주소`} className="input" value={s.url} onChange={(e) => set(i, { url: e.target.value.trim() })} onBlur={(e) => set(i, { url: withScheme(e.target.value) })} placeholder="https://" />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex min-h-9 items-center gap-2 text-[0.9286rem]"><input type="checkbox" className="size-[1.1rem]" checked={s.isPublic} onChange={(e) => set(i, { isPublic: e.target.checked })} />기사에 공개</label>
@@ -713,24 +775,41 @@ function SourcesEditor({ sources, onChange }: { sources: Draft['sources']; onCha
   )
 }
 
-function SeoPanel({ draft, update, siteName, siteUrl, slugLocked }: { draft: Draft; update: (p: Partial<Draft>) => void; siteName: string; siteUrl: string; slugLocked: boolean }) {
+function SeoPanel({ draft, update, siteName, siteUrl, slugLocked, slugBusy }: { draft: Draft; update: (p: Partial<Draft>) => void; siteName: string; siteUrl: string; slugLocked: boolean; slugBusy: boolean }) {
   const title = seoTitleDefault(draft, siteName)
   const desc = seoDescriptionDefault(draft)
   const [tagText, setTagText] = useState(draft.tags.join(', '))
+  const [slugText, setSlugText] = useState(draft.slug)
+  const slugOk = SLUG_RE.test(slugText) && slugText !== 'page' && slugText.length <= 80
   return (
     <>
       <p className="text-base text-muted">검색엔진 최적화(SEO)는 검색 결과에 기사가 잘 보이도록 정보를 정리하는 일입니다. 아래를 비워 두어도 제목·요약으로 자동 작성됩니다. 검색 순위나 노출을 보장하지는 않습니다.</p>
       <Field label="검색 제목 (비우면 ‘기사 제목 | 신문 이름’)" id="seoTitle" hint={`지금 쓰일 제목: ${title} (${title.length}자 · 한글은 30~40자 이후 잘려 보일 수 있습니다. 참고만 하세요)`}>
-        <input id="seoTitle" className="input" value={draft.seoTitle} onChange={(e) => update({ seoTitle: e.target.value })} placeholder={title} />
+        <input id="seoTitle" maxLength={200} className="input" value={draft.seoTitle} onChange={(e) => update({ seoTitle: e.target.value })} placeholder={title} />
       </Field>
       <Field label="검색 설명 (비우면 요약·첫 문단에서 자동)" id="seoDescription" hint={`${desc.length}자 · 80~150자 정도가 알맞습니다.`}>
-        <textarea id="seoDescription" className="input" rows={3} value={draft.seoDescription} onChange={(e) => update({ seoDescription: e.target.value })} placeholder={desc} />
+        <textarea id="seoDescription" maxLength={300} className="input" rows={3} value={draft.seoDescription} onChange={(e) => update({ seoDescription: e.target.value })} placeholder={desc} />
       </Field>
       <Field label="기사 주소 (고유 주소, slug)" id="slug" hint={slugLocked ? '이미 공개된 기사라 주소가 잠겨 있습니다. (검색엔진·공유 링크 보호)' : '영문 소문자·숫자·하이픈(-)만. 예: 2026-calligraphy-contest. 처음 공개되면 바꿀 수 없습니다.'}>
         <div className="flex items-center gap-1">
           <span className="text-base text-muted">/articles/</span>
-          <input id="slug" className="input" value={draft.slug} disabled={slugLocked} onChange={(e) => update({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-') })} />
+          <input
+            id="slug"
+            className="input"
+            maxLength={80}
+            value={slugText}
+            disabled={slugLocked || slugBusy}
+            aria-invalid={!slugOk || undefined}
+            aria-describedby="slug-msg"
+            onChange={(e) => {
+              const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-')
+              setSlugText(v)
+              if (SLUG_RE.test(v) && v !== 'page') update({ slug: v })
+            }}
+          />
         </div>
+        {!slugOk && <p id="slug-msg" className="mt-1 text-[0.9286rem] font-semibold text-error">주소는 영문 소문자·숫자로 시작하고 끝나야 하며, 맞는 주소가 될 때까지 이전 주소(/articles/{draft.slug})가 그대로 저장됩니다.</p>}
+        {slugBusy && !slugLocked && <p className="hint">발행 작업이 진행 중이라 끝날 때까지 주소를 바꿀 수 없습니다.</p>}
       </Field>
       <div>
         <p className="label">핵심 내용 (기사 위에 공개되는 2~4줄 요약, 선택)</p>

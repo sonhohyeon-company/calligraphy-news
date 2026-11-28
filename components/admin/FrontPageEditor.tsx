@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { requestSettingsRelease, saveHomeSettings } from '@/app/admin/actions'
+import { OFFLINE_SAVE } from '@/lib/admin/errors'
 import type { HomeCandidate } from '@/lib/admin/home'
 import type { MediaRow } from '@/lib/admin/revision'
 import { formatDateTime } from '@/lib/dates'
@@ -40,30 +41,39 @@ export function FrontPageEditor({ list, media, initial, canEdit }: { list: HomeC
   const apply = () =>
     start(async () => {
       const next = { ...v, [slot]: pick }
-      const r = await saveHomeSettings(next)
-      if (!r.ok) return setMsg({ ok: false, text: r.message })
-      setV(next)
-      dialogRef.current?.close()
-      const p = await requestSettingsRelease(crypto.randomUUID())
-      setMsg(!p.ok ? { ok: false, text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.message}` } : p.triggered ? { ok: true, text: `${SLOT[slot].name}을(를) 바꿨습니다. 몇 분 뒤 독자 화면에 보입니다.` } : { ok: false, text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.triggerMessage}` })
+      let saved = false
+      try {
+        const r = await saveHomeSettings(next)
+        if (!r.ok) return setMsg({ ok: false, text: r.message })
+        saved = true
+        setV(next)
+        dialogRef.current?.close()
+        const p = await requestSettingsRelease(crypto.randomUUID())
+        setMsg(!p.ok ? { ok: false, text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.message}` } : p.triggered ? { ok: true, text: `${SLOT[slot].name}을(를) 바꿨습니다. 몇 분 뒤 독자 화면에 보입니다.` } : { ok: false, text: `저장했습니다. 독자 화면에 반영하지 못했습니다. ${p.triggerMessage}` })
+      } catch {
+        setMsg({ ok: false, text: saved ? '저장했습니다. 연결이 끊겨 독자 화면에 반영하지 못했습니다. 잠시 뒤 다시 바꿔 주세요.' : OFFLINE_SAVE })
+      }
     })
 
   const slotBox = (s: Slot, big: boolean) => {
     const a = shown(s)
     const img = url(a)
+    const m = a ? byId.get(a.mediaId) : undefined
+    // 독자 화면 규칙과 같게: 작품(석문·작품명)이거나 세로로 긴 사진은 자르지 않고 매트 위에 온전히
+    const whole = !big || Boolean(a?.work) || (m ? m.height > m.width : false)
     return (
       <div className="flex h-full flex-col rounded-lg border-2 border-indigo bg-white p-2.5">
-        <p className="flex items-center justify-between text-[0.75rem] font-bold text-indigo">
+        <p className="flex flex-wrap items-center justify-between gap-x-1 text-[0.75rem] font-bold text-indigo">
           {SLOT[s].name}
           <span className="font-medium text-muted">{v[s] ? '직접 고름' : '자동'}</span>
         </p>
         <div className={`mt-1.5 flex items-center justify-center overflow-hidden rounded bg-mat ${big ? 'aspect-[3/2]' : 'aspect-[3/4]'}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {img ? <img src={img} alt="" className={`h-full w-full ${big ? 'object-cover' : 'object-contain p-1'}`} /> : <span className="text-[0.75rem] text-muted">사진 없음</span>}
+          {img ? <img src={img} alt="" className={`h-full w-full ${whole ? 'object-contain p-1' : 'object-cover'}`} /> : <span className="text-[0.75rem] text-muted">사진 없음</span>}
         </div>
         <p className={`mt-1.5 line-clamp-2 font-bold leading-snug ${big ? 'text-[0.9375rem]' : 'text-[0.8125rem]'}`}>{a?.title ?? '아직 없음'}</p>
         {canEdit && (
-          <button type="button" onClick={() => open(s)} className="btn btn-primary btn-sm mt-2.5 w-full">
+          <button type="button" onClick={() => open(s)} className="btn btn-primary btn-sm mt-2.5 w-full whitespace-normal py-1.5 leading-tight">
             {SLOT[s].name} 바꾸기
           </button>
         )}
@@ -96,8 +106,9 @@ export function FrontPageEditor({ list, media, initial, canEdit }: { list: HomeC
       <div className="mt-3 rounded-xl border border-line bg-[#fafbfc] p-3 md:p-4">
         <p className="font-brush text-center text-[1.125rem] leading-none">한국캘리그라피신문</p>
         <div className="mt-2 border-t-2 border-ink pt-2.5">
-          <div className="grid grid-cols-[1fr_1.6fr_1.1fr] gap-2">
-            {auto('주요 뉴스 5건', 'h-full')}
+          {/* 좁은 화면: 주요 뉴스를 위 한 줄로 올리고 직접 고르는 두 칸을 나란히 (칸이 너무 좁아지지 않게) */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)]">
+            {auto('주요 뉴스 5건', 'col-span-2 h-10 sm:col-span-1 sm:h-full')}
             {slotBox('featuredArticleId', true)}
             {slotBox('featuredWorkId', false)}
           </div>
@@ -143,7 +154,8 @@ export function FrontPageEditor({ list, media, initial, canEdit }: { list: HomeC
             {choices.length === 0 && <p className="p-3 text-muted">고를 수 있는 기사가 없습니다.</p>}
           </fieldset>
           </div>
-          <div className="flex justify-end gap-2 border-t border-line p-4">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line p-4">
+            {msg && !msg.ok && <p role="alert" className="mr-auto text-[0.9375rem] font-bold text-error">{msg.text}</p>}
             <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>취소</button>
             <button type="submit" className="btn btn-primary" disabled={pending || pick === v[slot]}>{pending ? '바꾸는 중…' : '이 기사로 바꾸기'}</button>
           </div>

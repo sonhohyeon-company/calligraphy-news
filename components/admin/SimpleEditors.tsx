@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import { deleteCategory, saveAuthor, saveCategory } from '@/app/admin/actions'
+import { OFFLINE_ACTION, OFFLINE_SAVE } from '@/lib/admin/errors'
 
 type Cat = { id?: string; slug: string; name: string; description: string; sortOrder: number }
 
@@ -23,16 +24,24 @@ export function CategoryEditor({ initial }: { initial: Cat }) {
       <div><label htmlFor={`cd-${k}`} className="label md:sr-only">설명</label><input id={`cd-${k}`} className="input" value={c.description} placeholder="분야 설명 (독자 화면 분야 페이지 위)" onChange={(e) => setC({ ...c, description: e.target.value })} /></div>
       <div className="flex flex-wrap items-center gap-1.5 md:justify-end">
         <button type="button" className={`btn btn-sm ${isNew || dirty ? 'btn-primary' : ''}`} disabled={pending || (!isNew && !dirty)} onClick={() => start(async () => {
-          const r = await saveCategory(c)
-          setMsg(r.ok ? '저장했습니다.' : r.message)
-          if (r.ok) { router.refresh(); if (isNew) setC(initial) }
+          try {
+            const r = await saveCategory(c)
+            setMsg(r.ok ? '저장했습니다.' : r.message)
+            if (r.ok) { router.refresh(); if (isNew) setC(initial) }
+          } catch {
+            setMsg(OFFLINE_SAVE)
+          }
         })}>{isNew ? '추가' : '저장'}</button>
         {!isNew && <button type="button" className="btn btn-sm btn-ghost text-error hover:bg-error-tint" disabled={pending} onClick={() => {
           if (!confirm(`‘${initial.name}’ 분야를 삭제할까요?`)) return
           start(async () => {
-            const r = await deleteCategory(initial.id!)
-            setMsg(r.ok ? '삭제했습니다.' : r.message)
-            if (r.ok) router.refresh()
+            try {
+              const r = await deleteCategory(initial.id!)
+              setMsg(r.ok ? '삭제했습니다.' : r.message)
+              if (r.ok) router.refresh()
+            } catch {
+              setMsg(OFFLINE_ACTION)
+            }
           })
         }}>삭제</button>}
       </div>
@@ -43,9 +52,13 @@ export function CategoryEditor({ initial }: { initial: Cat }) {
 
 type Au = { id?: string; slug: string; publicName: string; title: string; verifiedBio: string; links: { label: string; url: string }[]; active: boolean; linked: boolean }
 
+const linksText = (links: Au['links']) => links.map((l) => `${l.label} ${l.url}`).join('\n')
+
 export function AuthorEditor({ initial }: { initial: Au }) {
   const router = useRouter()
   const [a, setA] = useState(initial)
+  // 공식 링크는 적은 그대로 두고, 저장할 때 줄마다 확인한다 (틀린 줄을 말없이 지우지 않는다)
+  const [links, setLinks] = useState(() => linksText(initial.links))
   const [linkToMe, setLinkToMe] = useState(false)
   const [msg, setMsg] = useState('')
   const [pending, start] = useTransition()
@@ -61,18 +74,28 @@ export function AuthorEditor({ initial }: { initial: Au }) {
         <div className="md:col-span-2"><label htmlFor={`ab-${k}`} className="label">확인된 소개 (공개)</label><textarea id={`ab-${k}`} className="input" rows={4} value={a.verifiedBio} onChange={(e) => setA({ ...a, verifiedBio: e.target.value })} /></div>
         <div className="md:col-span-2">
           <label htmlFor={`al-${k}`} className="label">공식 링크 <span className="font-normal text-muted">(한 줄에 ‘이름 https://주소’)</span></label>
-          <textarea id={`al-${k}`} className="input" rows={2} defaultValue={a.links.map((l) => `${l.label} ${l.url}`).join('\n')} onBlur={(e) => setA({ ...a, links: e.target.value.split('\n').map((line) => { const m = line.trim().match(/^(.*?)\s+(https:\/\/\S+)$/); return m ? { label: m[1]!.trim(), url: m[2]! } : null }).filter((x): x is { label: string; url: string } => Boolean(x)) })} />
+          <textarea id={`al-${k}`} className="input" rows={2} value={links} onChange={(e) => setLinks(e.target.value)} />
         </div>
         <div className="flex flex-wrap gap-x-6 md:col-span-2">
           <label className="flex min-h-10 items-center gap-2 text-[0.9643rem]"><input type="checkbox" className="size-[1.15rem]" checked={a.active} onChange={(e) => setA({ ...a, active: e.target.checked })} />작성자 목록에 표시</label>
           {!a.linked && <label className="flex min-h-10 items-center gap-2 text-[0.9643rem]"><input type="checkbox" className="size-[1.15rem]" checked={linkToMe} onChange={(e) => setLinkToMe(e.target.checked)} />내 계정의 기본 작성자로 연결</label>}
         </div>
         <div className="flex flex-wrap items-center gap-2 md:col-span-2">
-          <button type="button" className="btn btn-primary" disabled={pending} onClick={() => start(async () => {
-            const r = await saveAuthor({ id: a.id, slug: a.slug, publicName: a.publicName, title: a.title, verifiedBio: a.verifiedBio, links: a.links, active: a.active, linkToMe })
-            setMsg(r.ok ? '저장했습니다.' : r.message)
-            if (r.ok) { router.refresh(); if (isNew) setA(initial) }
-          })}>{isNew ? '추가' : '저장'}</button>
+          <button type="button" className="btn btn-primary" disabled={pending} onClick={() => {
+            const lines = links.split('\n').map((l) => l.trim()).filter(Boolean)
+            const parsed = lines.map((l) => l.match(/^(.*?)\s+(https:\/\/\S+)$/))
+            const bad = lines.find((_, i) => !parsed[i])
+            if (bad) return setMsg(`공식 링크 ‘${bad}’ 줄을 고쳐 주세요. 한 줄에 ‘이름 https://주소’ 꼴로 적습니다.`)
+            start(async () => {
+              try {
+                const r = await saveAuthor({ id: a.id, slug: a.slug, publicName: a.publicName, title: a.title, verifiedBio: a.verifiedBio, links: parsed.map((m) => ({ label: m![1]!.trim(), url: m![2]! })), active: a.active, linkToMe })
+                setMsg(r.ok ? '저장했습니다.' : r.message)
+                if (r.ok) { router.refresh(); if (isNew) { setA(initial); setLinks(linksText(initial.links)) } }
+              } catch {
+                setMsg(OFFLINE_SAVE)
+              }
+            })
+          }}>{isNew ? '추가' : '저장'}</button>
           {msg && <span role="status" className="text-[0.9286rem] font-semibold text-indigo">{msg}</span>}
         </div>
       </div>
