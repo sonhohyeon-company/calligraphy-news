@@ -1,98 +1,10 @@
 {
-  "releaseId": "r20261128210947-e5cc",
-  "generatedAt": "2026-11-28T12:09:47.035Z",
+  "releaseId": "r20261128225058-1e45",
+  "generatedAt": "2026-11-28T13:50:59.442Z",
   "articles": [
     {
-      "id": "0775726a-6300-4efe-b91c-7b50b65ab524",
-      "revisionId": "09112f4c-909b-4ed2-80ce-870385e1f42c"
-    },
-    {
-      "id": "1ca520c4-7901-4b07-821d-a51bedb05f24",
-      "revisionId": "300e1482-aefc-464f-b265-40b25756d15a"
-    },
-    {
-      "id": "1eefb298-bcdc-4ed2-aaa0-f454d5d0c0fc",
-      "revisionId": "e3641a11-0cbc-46e8-9bae-d3928fb0c3f4"
-    },
-    {
-      "id": "40ed13bf-f808-481a-9ebc-fa54c1d75311",
-      "revisionId": "de315aba-ef3c-4cc0-96f1-477d3b71671f"
-    },
-    {
-      "id": "58c2b69c-ac80-49ac-8933-a3e570ff40a6",
-      "revisionId": "f13b9c13-e764-4731-ac8d-3d76a474c850"
-    },
-    {
-      "id": "59b97970-11a1-41ab-b926-9cadf3bfc101",
-      "revisionId": "c11a2371-4281-49e5-b5ed-0237474f9512"
-    },
-    {
-      "id": "5abdde24-fa62-4b15-8857-e4ff6e4bf85e",
-      "revisionId": "c679e19d-95e0-4723-98eb-b6120ed76f3d"
-    },
-    {
-      "id": "695b81d0-9a24-47ff-81f5-473b465a5169",
-      "revisionId": "347b45ec-cfd7-49b0-bf48-658b8e66d129"
-    },
-    {
-      "id": "6ff26d7f-4fe2-40d7-8be4-5a6c2d2c7c07",
-      "revisionId": "8328b6d4-af89-4fed-a224-77c9570a0e28"
-    },
-    {
-      "id": "7e41ef80-911a-49a8-b48a-2e4edff34475",
-      "revisionId": "5929aad0-74f2-4b75-a41a-093b664d0f9a"
-    },
-    {
-      "id": "8ddc4161-fec5-4ce8-bcc4-306c00b56552",
-      "revisionId": "4e8bde63-7cbc-4a06-931d-28c476e936f2"
-    },
-    {
-      "id": "90afdb51-231e-4726-ba59-e63c7b9aac0f",
-      "revisionId": "c0d83484-4c2c-4983-a9f3-052ea9d9ebf4"
-    },
-    {
-      "id": "a4144fab-8056-49bd-9f69-a54fa34fd37e",
-      "revisionId": "3ab4b71a-4b9f-4f5f-8726-ff6bac6705e2"
-    },
-    {
-      "id": "ac4cd06e-6307-49fc-b009-63a4404c0948",
-      "revisionId": "8c47f93b-8bf9-49fd-8da4-21d90d354f76"
-    },
-    {
-      "id": "aef4e77d-d272-44c0-bbc7-5625e8f1e7c7",
-      "revisionId": "d2623210-fb86-489c-99c0-46eebd93ed70"
-    },
-    {
-      "id": "bf522a00-47c8-4dec-95e9-f5a1b1534b24",
-      "revisionId": "611c9320-3b61-44dd-8361-93cded5fcefb"
-    },
-    {
-      "id": "c9b67fbd-7e2f-41a6-8b4d-a8af075a2aed",
-      "revisionId": "b106b4d7-d64b-4935-88ed-98174e77737c"
-    },
-    {
-      "id": "cd282710-7859-4697-9208-a112f0b8d42b",
-      "revisionId": "0bf590b2-ee6f-4726-a1e1-4a98103e8b34"
-    },
-    {
-      "id": "dba5512b-5b7a-4ee0-b32d-0b9bcc0fed83",
-      "revisionId": "dbfcf5d1-20cf-4eef-9471-4792acf5182b"
-    },
-    {
-      "id": "de6e3843-f997-43c3-8fe8-ed2a449584e6",
-      "revisionId": "c243c84f-059f-4ca2-b995-1f169c895bf3"
-    },
-    {
-      "id": "df8811d6-baee-449c-beae-80164724c3df",
-      "revisionId": "f4ef0893-eafd-4bfa-bec0-9d0253868a1e"
-    },
-    {
-      "id": "fa6a6695-93d5-41db-89b1-9731fec85c8d",
-      "revisionId": "9c355655-c95f-41b6-b3f1-8abc1d239b7b"
-    },
-    {
-      "id": "fc1fde0f-4e4a-4f01-b88b-91eccc90c5ad",
-      "revisionId": "6d035464-7a74-41d3-9bdb-9a1586aff70e"
+      "id": "4ca11f5f-32ed-4bd6-a41d-0baa070501c3",
+      "revisionId": "1fd7d442-4f99-4524-87f6-3a2e40d3df59"
     }
   ]
 }
