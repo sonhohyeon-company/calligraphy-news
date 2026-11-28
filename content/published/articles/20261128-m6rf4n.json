@@ -42,8 +42,8 @@
   "categorySlug": "exhibitions",
   "type": "exhibition",
   "authorSlug": "kim-sangdon",
-  "publishedAt": "2026-11-28T14:05:09.488Z",
-  "modifiedAt": "2026-11-28T14:05:09.488Z",
+  "publishedAt": "2026-11-28T14:05:09.488+00:00",
+  "modifiedAt": "2026-11-28T14:05:09.488+00:00",
   "image": null,
   "photos": [],
   "sources": [
