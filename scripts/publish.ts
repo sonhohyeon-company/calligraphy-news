@@ -298,10 +298,15 @@ function git(...args: string[]) {
   return execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim()
 }
 
+// 발행 결과물 경로. 사진이 하나도 없으면 public/media 폴더가 저장소에서 사라질 수 있어(빈 폴더는 git 이 기록하지 않음)
+// 지금 있는 경로만 git 명령에 넘긴다 (없는 경로를 넘기면 git add 가 'pathspec did not match' 로 실패한다)
+const OUTPUTS = ['content/published', 'public/media', 'public/release.json']
+const outputs = () => OUTPUTS.filter((p) => fs.existsSync(path.join(ROOT, p)) || git('ls-files', '--', p) !== '')
+
 function restoreFromGit() {
   try {
-    git('checkout', '--', 'content/published', 'public/media', 'public/release.json')
-    git('clean', '-fdq', '--', 'content/published', 'public/media')
+    git('checkout', '--', ...outputs())
+    git('clean', '-fdq', '--', ...outputs().filter((p) => !p.endsWith('.json')))
   } catch (e) {
     log('복원 경고', e)
   }
@@ -311,8 +316,8 @@ async function deploy(releaseId: string) {
   if (MODE !== 'github') return // 로컬: 개발 서버가 교체된 파일을 바로 제공
   log('빌드 확인 중')
   execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, CONTENT_DIR: 'content/published' } })
-  git('add', '-A', 'content/published', 'public/media', 'public/release.json')
-  const status = git('status', '--porcelain', '--', 'content/published', 'public/media', 'public/release.json')
+  git('add', '-A', '--', ...outputs())
+  const status = git('status', '--porcelain', '--', ...outputs())
   if (!status) log('바뀐 파일 없음 (release.json 만 갱신)')
   git('commit', '-m', `publish: ${releaseId}`, '--allow-empty')
   git('push', 'origin', 'HEAD')

@@ -678,26 +678,37 @@ function Checks({ errors, warnings, tried, onGo }: { errors: Check[]; warnings: 
 
 function SourcesEditor({ sources, onChange }: { sources: Draft['sources']; onChange: (s: Draft['sources']) => void }) {
   const set = (i: number, p: Partial<Draft['sources'][number]>) => onChange(sources.map((s, j) => (j === i ? { ...s, ...p } : s)))
+  // 오른쪽 좁은 칸에서도 읽히도록 한 줄에 칸 하나, 칸마다 이름표를 붙인다
   return (
     <div>
       <p className="label">출처</p>
-      <p className="hint mb-2">공식 주최 기관, 인터뷰, 직접 취재, 원문 자료를 구분해 적으세요. ‘공개’를 끄면 내부 확인용으로만 남습니다.</p>
+      <p className="hint mb-2">이 기사를 쓸 때 근거로 삼은 자료입니다. 기사 맨 아래 ‘출처’에 공개됩니다.</p>
       <ul className="space-y-3">
         {sources.map((s, i) => (
-          <li key={i} className="grid grid-cols-1 gap-2 border-t border-line pt-3 md:grid-cols-[10rem_1fr_1fr]">
-            <select aria-label={`출처 ${i + 1} 종류`} className="input" value={s.type} onChange={(e) => set(i, { type: e.target.value as (typeof SOURCE_TYPES)[number] })}>
-              {SOURCE_TYPES.map((t) => <option key={t} value={t}>{SOURCE_TYPE_LABEL[t]}</option>)}
-            </select>
-            <input aria-label={`출처 ${i + 1} 이름`} className="input" value={s.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="예: ○○협회 공모전 요강" />
-            <input aria-label={`출처 ${i + 1} 주소`} className="input" value={s.url} onChange={(e) => set(i, { url: e.target.value.trim() })} placeholder="https:// (없으면 비워 두기)" />
-            <div className="flex flex-wrap items-center gap-3 md:col-span-3">
-              <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="h-6 w-6" checked={s.isPublic} onChange={(e) => set(i, { isPublic: e.target.checked })} />기사에 공개</label>
-              <button type="button" className="btn btn-sm btn-danger" onClick={() => onChange(sources.filter((_, j) => j !== i))}>이 출처 지우기</button>
+          <li key={i} className="space-y-2.5 rounded-lg border border-line bg-[#fafbfc] p-3">
+            <p className="text-[0.8571rem] font-semibold text-muted">출처 {i + 1}</p>
+            <div>
+              <label htmlFor={`src-type-${i}`} className="label">자료 종류</label>
+              <select id={`src-type-${i}`} aria-label={`출처 ${i + 1} 종류`} className="input" value={s.type} onChange={(e) => set(i, { type: e.target.value as (typeof SOURCE_TYPES)[number] })}>
+                {SOURCE_TYPES.map((t) => <option key={t} value={t}>{SOURCE_TYPE_LABEL[t]}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={`src-name-${i}`} className="label">자료 이름</label>
+              <input id={`src-name-${i}`} aria-label={`출처 ${i + 1} 이름`} className="input" value={s.name} onChange={(e) => set(i, { name: e.target.value })} placeholder="예: ○○협회 공지 ‘공모전 당선작 발표’" />
+            </div>
+            <div>
+              <label htmlFor={`src-url-${i}`} className="label">주소 <span className="font-normal text-muted">(있으면)</span></label>
+              <input id={`src-url-${i}`} aria-label={`출처 ${i + 1} 주소`} className="input" value={s.url} onChange={(e) => set(i, { url: e.target.value.trim() })} placeholder="https://" />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="flex min-h-9 items-center gap-2 text-[0.9286rem]"><input type="checkbox" className="size-[1.1rem]" checked={s.isPublic} onChange={(e) => set(i, { isPublic: e.target.checked })} />기사에 공개</label>
+              <button type="button" className="btn btn-sm btn-ghost text-error hover:bg-error-tint" onClick={() => onChange(sources.filter((_, j) => j !== i))}>이 출처 지우기</button>
             </div>
           </li>
         ))}
       </ul>
-      <button type="button" className="btn mt-3" onClick={() => onChange([...sources, { name: '', url: '', type: 'reporting', isPublic: true, checkedAt: kstDateString() }])}>+ 출처 추가</button>
+      <button type="button" className="btn btn-sm mt-3 w-full" onClick={() => onChange([...sources, { name: '', url: '', type: 'official', isPublic: true, checkedAt: kstDateString() }])}>+ 출처 추가</button>
     </div>
   )
 }
