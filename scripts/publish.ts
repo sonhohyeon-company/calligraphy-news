@@ -312,6 +312,23 @@ function restoreFromGit() {
   }
 }
 
+/** 발행 중 다른 커밋(코드 수정 등)이 먼저 올라가 push 가 거절되면, 최신 main 위로 발행 커밋을 옮겨 다시 올린다.
+ *  발행 결과물은 방금 DB 에서 새로 만든 것이 가장 최신이므로 겹치면 발행 커밋 쪽(-X theirs)을 쓴다 */
+function pushWithRebase() {
+  const branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+  for (let i = 1; ; i++) {
+    try {
+      git('push', 'origin', 'HEAD')
+      return
+    } catch (e) {
+      if (i >= 3) throw e
+      log(`push 거절 → 최신 ${branch} 위로 옮겨 다시 시도 (${i}/2)`)
+      git('fetch', '--depth=50', 'origin', branch)
+      git('rebase', '-X', 'theirs', `origin/${branch}`)
+    }
+  }
+}
+
 async function deploy(releaseId: string) {
   if (MODE !== 'github') return // 로컬: 개발 서버가 교체된 파일을 바로 제공
   log('빌드 확인 중')
@@ -320,7 +337,7 @@ async function deploy(releaseId: string) {
   const status = git('status', '--porcelain', '--', ...outputs())
   if (!status) log('바뀐 파일 없음 (release.json 만 갱신)')
   git('commit', '-m', `publish: ${releaseId}`, '--allow-empty')
-  git('push', 'origin', 'HEAD')
+  pushWithRebase()
   const hook = process.env.VERCEL_DEPLOY_HOOK_URL
   if (process.env.DEPLOY_MODE === 'hook') {
     if (!hook) throw new PublishError('DEPLOY_MODE=hook 인데 VERCEL_DEPLOY_HOOK_URL 이 없습니다.')
