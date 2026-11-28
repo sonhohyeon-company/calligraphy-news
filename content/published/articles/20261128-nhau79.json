@@ -1,0 +1,180 @@
+{
+  "id": "d7458527-81ca-49ac-b7b4-d856797ab6f4",
+  "revisionId": "369317ce-0c18-4a68-9f4e-cd9a1a90f43e",
+  "slug": "20261128-nhau79",
+  "title": "[샘플] 두 글자 사이 긴 여백… 최윤슬 「봄빛」",
+  "subtitle": "",
+  "summary": "세로로 긴 화선지에 ‘봄빛’ 두 글자를 또박또박 내려 쓴 최윤슬의 작품. 두 글자 사이를 넓게 띄워 겨울에서 봄으로 넘어가는 시간을 담았다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "세로로 긴 화선지에 ‘봄빛’ 두 글자가 위에서 아래로 내려온다. 최윤슬은 두 글자를 정자로 또박또박 쓰고, 글자 사이를 넓게 띄웠다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "쓰지 않은 자리"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "‘봄’과 ‘빛’ 사이의 빈 자리는 글자 한 자가 들어갈 만큼 넓다. 위 글자에서 아래 글자로 눈이 내려가는 동안, 빈 종이가 겨울에서 봄으로 넘어가는 시간처럼 읽힌다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "낙관 한 점"
+          }
+        ]
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "36b3aca3-49cd-4e90-9844-981451171d71"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "작품 아래쪽에 찍은 붉은 낙관은 먹색뿐인 화면에서 하나뿐인 색이다. 작가는 낙관 자리를 정하는 데만 일주일을 썼다고 했다."
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "“글자보다 글자 사이를 오래 봤습니다. 비워 둔 자리에 봄이 들어오길 바랐어요.”"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "이 기사는 신문 화면 구성을 보여 주기 위한 샘플입니다. 인물·단체·작품은 모두 가상입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "세로로 긴 화선지에 ‘봄빛’ 두 글자가 위에서 아래로 내려온다. 최윤슬은 두 글자를 정자로 또박또박 쓰고, 글자 사이를 넓게 띄웠다.\n쓰지 않은 자리\n‘봄’과 ‘빛’ 사이의 빈 자리는 글자 한 자가 들어갈 만큼 넓다. 위 글자에서 아래 글자로 눈이 내려가는 동안, 빈 종이가 겨울에서 봄으로 넘어가는 시간처럼 읽힌다.\n낙관 한 점\n작품 아래쪽에 찍은 붉은 낙관은 먹색뿐인 화면에서 하나뿐인 색이다. 작가는 낙관 자리를 정하는 데만 일주일을 썼다고 했다.\n“글자보다 글자 사이를 오래 봤습니다. 비워 둔 자리에 봄이 들어오길 바랐어요.”\n이 기사는 신문 화면 구성을 보여 주기 위한 샘플입니다. 인물·단체·작품은 모두 가상입니다.",
+  "categorySlug": "artists",
+  "type": "artwork",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T14:51:43.946Z",
+  "modifiedAt": "2026-11-28T14:51:43.946Z",
+  "image": {
+    "id": "36b3aca3-49cd-4e90-9844-981451171d71",
+    "alt": "흰 화선지에 ‘봄빛’ 두 글자를 위에서 아래로 굵게 쓰고 아래에 붉은 낙관을 찍은 세로 작품",
+    "caption": "[샘플] 최윤슬 「봄빛」",
+    "credit": "샘플 이미지 (AI 생성, 실제 작품 아님)",
+    "artworkTitle": "봄빛",
+    "artist": "최윤슬 (가상)",
+    "source": "",
+    "transcription": "봄빛",
+    "scriptStyle": "한글 정자",
+    "materials": "화선지에 먹, 35×105cm",
+    "thumb": {
+      "src": "/media/f89dd10f50d1cec02fb2a3f53a755fe91bd607d3925d17fe4962dd5365d7c753.jpg",
+      "width": 160,
+      "height": 480,
+      "bytes": 11824
+    },
+    "body": {
+      "src": "/media/e2d14b1fa9a3fcffed5ff1fbbbc5d15ed9c52beef3d07183ac37f28f0bccda32.jpg",
+      "width": 427,
+      "height": 1280,
+      "bytes": 53931
+    },
+    "large": {
+      "src": "/media/f5cdec123c8d59a07abb2a083f7c983eb1ff6bca7053a28b38e5f2c35dbcc60b.jpg",
+      "width": 640,
+      "height": 1920,
+      "bytes": 106710
+    }
+  },
+  "photos": [
+    {
+      "id": "36b3aca3-49cd-4e90-9844-981451171d71",
+      "alt": "흰 화선지에 ‘봄빛’ 두 글자를 위에서 아래로 굵게 쓰고 아래에 붉은 낙관을 찍은 세로 작품",
+      "caption": "[샘플] 최윤슬 「봄빛」",
+      "credit": "샘플 이미지 (AI 생성, 실제 작품 아님)",
+      "artworkTitle": "봄빛",
+      "artist": "최윤슬 (가상)",
+      "source": "",
+      "transcription": "봄빛",
+      "scriptStyle": "한글 정자",
+      "materials": "화선지에 먹, 35×105cm",
+      "thumb": {
+        "src": "/media/f89dd10f50d1cec02fb2a3f53a755fe91bd607d3925d17fe4962dd5365d7c753.jpg",
+        "width": 160,
+        "height": 480,
+        "bytes": 11824
+      },
+      "body": {
+        "src": "/media/e2d14b1fa9a3fcffed5ff1fbbbc5d15ed9c52beef3d07183ac37f28f0bccda32.jpg",
+        "width": 427,
+        "height": 1280,
+        "bytes": 53931
+      },
+      "large": {
+        "src": "/media/f5cdec123c8d59a07abb2a083f7c983eb1ff6bca7053a28b38e5f2c35dbcc60b.jpg",
+        "width": 640,
+        "height": 1920,
+        "bytes": 106710
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "작가 제공 작품 정보 (가상 · 샘플 기사)",
+      "url": "",
+      "type": "other"
+    }
+  ],
+  "event": null,
+  "corrections": [],
+  "tags": [
+    "샘플",
+    "작품",
+    "최윤슬"
+  ],
+  "isOriginal": false,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}
