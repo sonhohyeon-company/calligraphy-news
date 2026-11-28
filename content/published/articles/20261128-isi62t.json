@@ -1,0 +1,183 @@
+{
+  "id": "1eefb298-bcdc-4ed2-aaa0-f454d5d0c0fc",
+  "revisionId": "e3641a11-0cbc-46e8-9bae-d3928fb0c3f4",
+  "slug": "20261128-isi62t",
+  "title": "붓·먹·화선지, 처음 고를 때 알아 둘 것",
+  "subtitle": "",
+  "summary": "처음부터 비싼 도구는 필요 없다. 붓은 중간 크기 하나, 먹물은 병에 든 것, 종이는 연습용 화선지면 충분하다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "캘리그라피를 시작하려는 사람이 가장 먼저 묻는 것은 “무엇을 사야 하나”다. 강사 세 명에게 물었다. 답은 같았다. “처음엔 싼 것으로 충분하다.”"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "붓"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "중간 크기(호 굵기 1cm 안팎) 겸호필 하나면 된다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "새 붓은 풀을 먹여 굳어 있으니 미지근한 물에 풀어서 쓴다."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "먹"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "처음엔 병에 든 먹물을 쓴다. 먹을 가는 건 익숙해진 뒤에."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "먹물은 조금씩 덜어 쓰고, 쓰고 남은 먹물은 병에 다시 붓지 않는다."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "화선지"
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "연습용은 100장 묶음으로 산다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "매끄러운 면이 앞면이다."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "캘리그라피를 시작하려는 사람이 가장 먼저 묻는 것은 “무엇을 사야 하나”다. 강사 세 명에게 물었다. 답은 같았다. “처음엔 싼 것으로 충분하다.”\n붓\n중간 크기(호 굵기 1cm 안팎) 겸호필 하나면 된다.\n새 붓은 풀을 먹여 굳어 있으니 미지근한 물에 풀어서 쓴다.\n먹\n처음엔 병에 든 먹물을 쓴다. 먹을 가는 건 익숙해진 뒤에.\n먹물은 조금씩 덜어 쓰고, 쓰고 남은 먹물은 병에 다시 붓지 않는다.\n화선지\n연습용은 100장 묶음으로 산다.\n매끄러운 면이 앞면이다.",
+  "categorySlug": "education",
+  "type": "news",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T03:58:19.552+00:00",
+  "modifiedAt": "2026-11-28T03:58:19.552+00:00",
+  "image": null,
+  "photos": [],
+  "sources": [
+    {
+      "name": "강사 3명 인터뷰 (가상)",
+      "url": "",
+      "type": "interview"
+    }
+  ],
+  "event": null,
+  "corrections": [],
+  "tags": [
+    "도구",
+    "입문"
+  ],
+  "isOriginal": true,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}

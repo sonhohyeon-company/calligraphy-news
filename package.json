@@ -1,0 +1,62 @@
+{
+  "name": "calligraphy-news",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "dev:sample": "tsx scripts/make-samples.ts && CONTENT_DIR=content/samples next dev",
+    "build": "next build",
+    "build:sample": "tsx scripts/make-samples.ts && CONTENT_DIR=content/samples ALLOW_SAMPLE_BUILD=1 next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "publish:run": "tsx scripts/publish.ts",
+    "verify:build": "tsx scripts/verify-build.ts",
+    "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts",
+    "db:start": "supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,realtime,supavisor,imgproxy,mailpit",
+    "db:reset": "supabase db reset",
+    "seed:dummy": "tsx scripts/seed-dummy.ts"
+  },
+  "dependencies": {
+    "@fontsource/song-myung": "5.3.1",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
+    "@tiptap/core": "3.33.1",
+    "@tiptap/extension-table": "3.33.1",
+    "@tiptap/pm": "3.33.1",
+    "@tiptap/starter-kit": "3.33.1",
+    "fflate": "0.8.3",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "suneditor": "2.47.12",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "sharp": "0.35.5",
+    "supabase": "3.4.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

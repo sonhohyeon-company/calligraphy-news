@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "exhibitions",
+    "name": "전시·행사",
+    "description": "전시, 행사, 시연회 소식",
+    "sortOrder": 10
+  },
+  {
+    "slug": "contests",
+    "name": "공모전",
+    "description": "캘리그라피·서예 공모전 모집과 결과 소식",
+    "sortOrder": 20
+  },
+  {
+    "slug": "artists",
+    "name": "작가 이야기",
+    "description": "작가 인터뷰와 작품 세계",
+    "sortOrder": 30
+  },
+  {
+    "slug": "columns",
+    "name": "칼럼",
+    "description": "전문가 칼럼과 작품 해설",
+    "sortOrder": 40
+  },
+  {
+    "slug": "education",
+    "name": "교육·학술",
+    "description": "교육, 학술, 연구 소식",
+    "sortOrder": 50
+  }
+]

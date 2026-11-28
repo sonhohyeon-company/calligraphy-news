@@ -1,0 +1,32 @@
+# 주 1회 백업: DB 기록(JSON) + 압축 사진을 Actions artifact 로 14일 보관.
+# artifact 는 GitHub Free 저장 용량을 쓰므로 보관 기간을 짧게 두고, 발행인이 내려받아 따로 보관한다.
+name: weekly-backup
+
+on:
+  schedule:
+    - cron: '0 18 * * 0' # 매주 월요일 03:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/backup.ts backups/weekly
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backups/weekly
+          retention-days: 14

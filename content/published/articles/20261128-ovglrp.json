@@ -1,0 +1,134 @@
+{
+  "id": "9f0181c5-5d1f-4b18-9a80-e5d349fbd2da",
+  "revisionId": "a9687f46-5435-4c03-a111-bf164ca9295f",
+  "slug": "20261128-ovglrp",
+  "title": "테스트 공모전 기사 mx0d899e",
+  "subtitle": "",
+  "summary": "테스트용 공모전 기사입니다. 접수 기간과 대상을 확인합니다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "가상의 협회가 공모전 작품을 받는다. 누구나 참여할 수 있다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "응모 방법"
+          }
+        ]
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "eaab2f06-029e-4013-bbec-fb6d69dcf8f0"
+        }
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        }
+      }
+    ]
+  },
+  "bodyText": "가상의 협회가 공모전 작품을 받는다. 누구나 참여할 수 있다.\n응모 방법",
+  "categorySlug": "contests",
+  "type": "contest",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T12:07:45.421Z",
+  "modifiedAt": "2026-11-28T12:07:45.421Z",
+  "image": {
+    "id": "eaab2f06-029e-4013-bbec-fb6d69dcf8f0",
+    "alt": "한지 위에 굵은 먹 획이 그어진 테스트 작품",
+    "caption": "",
+    "credit": "",
+    "artworkTitle": "",
+    "artist": "",
+    "source": "",
+    "transcription": "",
+    "scriptStyle": "",
+    "materials": "",
+    "thumb": {
+      "src": "/media/e48f9e34eb561a3544df643152c6e7d3e88cd4b1f3a6818dfed1936fb48a186e.jpg",
+      "width": 320,
+      "height": 480,
+      "bytes": 4579
+    },
+    "body": {
+      "src": "/media/1b39bd5a8077802fa2d02c6e986b7b3942b59421a100a389d63b1376c552602c.jpg",
+      "width": 853,
+      "height": 1280,
+      "bytes": 14960
+    },
+    "large": {
+      "src": "/media/50ba16b5c9f8336cb326bf922b247d62408d6877c7f7e4237d5fdd7d3d679634.jpg",
+      "width": 1280,
+      "height": 1920,
+      "bytes": 26540
+    }
+  },
+  "photos": [
+    {
+      "id": "eaab2f06-029e-4013-bbec-fb6d69dcf8f0",
+      "alt": "한지 위에 굵은 먹 획이 그어진 테스트 작품",
+      "caption": "",
+      "credit": "",
+      "artworkTitle": "",
+      "artist": "",
+      "source": "",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/e48f9e34eb561a3544df643152c6e7d3e88cd4b1f3a6818dfed1936fb48a186e.jpg",
+        "width": 320,
+        "height": 480,
+        "bytes": 4579
+      },
+      "body": {
+        "src": "/media/1b39bd5a8077802fa2d02c6e986b7b3942b59421a100a389d63b1376c552602c.jpg",
+        "width": 853,
+        "height": 1280,
+        "bytes": 14960
+      },
+      "large": {
+        "src": "/media/50ba16b5c9f8336cb326bf922b247d62408d6877c7f7e4237d5fdd7d3d679634.jpg",
+        "width": 1280,
+        "height": 1920,
+        "bytes": 26540
+      }
+    }
+  ],
+  "sources": [],
+  "event": {
+    "name": "테스트 공모전 mx0d899e",
+    "organizer": "테스트 협회",
+    "startDate": "2026-11-01",
+    "endDate": "2099-12-31",
+    "deadlineText": "",
+    "venue": "",
+    "target": "",
+    "officialUrl": "",
+    "contact": "",
+    "checkedAt": ""
+  },
+  "corrections": [],
+  "tags": [],
+  "isOriginal": true,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}

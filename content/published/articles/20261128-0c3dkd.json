@@ -1,0 +1,75 @@
+{
+  "id": "a4144fab-8056-49bd-9f69-a54fa34fd37e",
+  "revisionId": "3ab4b71a-4b9f-4f5f-8726-ff6bac6705e2",
+  "slug": "20261128-0c3dkd",
+  "title": "손글씨가 다시 돌아오는 이유",
+  "subtitle": "",
+  "summary": "모두가 화면으로 글을 쓰는 시대에 손글씨 강좌가 늘고 있다. 느림, 흔적, 그리고 단 하나라는 점 때문이다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "휴대폰으로 하루 수천 자를 쓰는 시대에 손글씨 강좌가 늘고 있다. 문화센터마다 캘리그라피 반은 가장 먼저 마감된다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "첫째는 느림이다. 손으로 쓰면 한 문장을 쓰는 데 1분이 걸린다. 그 1분 동안은 다른 일을 할 수 없다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "둘째는 흔적이다. 화면의 글자는 지우면 사라지지만 종이에 쓴 글자는 망친 획까지 남는다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "셋째는 단 하나라는 점이다. 같은 사람이 같은 글자를 써도 똑같은 글씨는 두 번 나오지 않는다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "휴대폰으로 하루 수천 자를 쓰는 시대에 손글씨 강좌가 늘고 있다. 문화센터마다 캘리그라피 반은 가장 먼저 마감된다.\n첫째는 느림이다. 손으로 쓰면 한 문장을 쓰는 데 1분이 걸린다. 그 1분 동안은 다른 일을 할 수 없다.\n둘째는 흔적이다. 화면의 글자는 지우면 사라지지만 종이에 쓴 글자는 망친 획까지 남는다.\n셋째는 단 하나라는 점이다. 같은 사람이 같은 글자를 써도 똑같은 글씨는 두 번 나오지 않는다.",
+  "categorySlug": "columns",
+  "type": "column",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T04:00:41.799+00:00",
+  "modifiedAt": "2026-11-28T04:00:41.799+00:00",
+  "image": null,
+  "photos": [],
+  "sources": [
+    {
+      "name": "필자 기고 (가상)",
+      "url": "",
+      "type": "official"
+    }
+  ],
+  "event": null,
+  "corrections": [],
+  "tags": [
+    "칼럼",
+    "손글씨"
+  ],
+  "isOriginal": false,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}

@@ -1,0 +1,24 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env*.local
+.vercel
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+# 개발용 샘플 이미지 (scripts/make-samples.ts 가 생성, 운영 배포 금지)
+public/media/_samples/
+# 로컬 발행 잠금/로그
+.publish.lock
+.publish-log/
+supabase/.temp/
+supabase/.branches/
+backups/
+content/samples/
+.publish-stage/
+assets/codex/
+assets/kcca/

@@ -1,0 +1,170 @@
+{
+  "id": "dba5512b-5b7a-4ee0-b32d-0b9bcc0fed83",
+  "revisionId": "dbfcf5d1-20cf-4eef-9471-4792acf5182b",
+  "slug": "20261128-kb03ch",
+  "title": "흐르는 획에 담은 소리… 이도현 「물소리」",
+  "subtitle": "",
+  "summary": "세 글자를 한 번의 호흡으로 이어 쓴 이도현의 「물소리」. 획이 가늘어지는 자리마다 물이 돌에 부딪히는 소리가 난다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "30018445-16db-49c7-b411-b46a4c5103e8"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "가로로 긴 화선지에 ‘물소리’ 세 글자가 흐른다. 이도현은 세 글자를 붓을 떼지 않은 듯 한 호흡으로 이어 썼다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "세 글자, 한 호흡"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "‘물’의 받침에서 ‘소’로 넘어가는 자리에서 획이 가늘어졌다가 ‘리’에서 다시 굵어진다. 빠르게 흐르다 고이는 계곡물의 움직임과 닮았다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "작가의 말"
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "“계곡에서 들은 소리를 그대로 옮기고 싶었습니다. 빠른 곳은 빠르게, 고인 곳은 천천히 썼습니다.”"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "「물소리」는 제4회 한글 손글씨 공모전 최우수상 작품이다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "가로로 긴 화선지에 ‘물소리’ 세 글자가 흐른다. 이도현은 세 글자를 붓을 떼지 않은 듯 한 호흡으로 이어 썼다.\n세 글자, 한 호흡\n‘물’의 받침에서 ‘소’로 넘어가는 자리에서 획이 가늘어졌다가 ‘리’에서 다시 굵어진다. 빠르게 흐르다 고이는 계곡물의 움직임과 닮았다.\n작가의 말\n“계곡에서 들은 소리를 그대로 옮기고 싶었습니다. 빠른 곳은 빠르게, 고인 곳은 천천히 썼습니다.”\n「물소리」는 제4회 한글 손글씨 공모전 최우수상 작품이다.",
+  "categorySlug": "artists",
+  "type": "artwork",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T04:08:37.373+00:00",
+  "modifiedAt": "2026-11-28T04:08:37.373+00:00",
+  "image": {
+    "id": "30018445-16db-49c7-b411-b46a4c5103e8",
+    "alt": "가로로 긴 화선지에 ‘물소리’ 세 글자를 흐르듯 이어 쓴 작품",
+    "caption": "",
+    "credit": "이도현 작가 제공",
+    "artworkTitle": "물소리",
+    "artist": "이도현",
+    "source": "",
+    "transcription": "물소리",
+    "scriptStyle": "한글 흘림",
+    "materials": "화선지에 먹, 120×50cm",
+    "thumb": {
+      "src": "/media/12eea5cb6cf4384526e1585b00747e824c4a3856b929a53ac910d7a0296701fd.jpg",
+      "width": 480,
+      "height": 200,
+      "bytes": 14346
+    },
+    "body": {
+      "src": "/media/e759e7bd3fb1ad797f6c31f9ffed945db51a9b5ddae689e0f9e79042b7d478cf.jpg",
+      "width": 1280,
+      "height": 533,
+      "bytes": 67494
+    },
+    "large": {
+      "src": "/media/bb626dc499b8fd7ca3de07b9f1110e4fe43d2539ceab7d73084bedf451dffa5d.jpg",
+      "width": 1920,
+      "height": 800,
+      "bytes": 136979
+    }
+  },
+  "photos": [
+    {
+      "id": "30018445-16db-49c7-b411-b46a4c5103e8",
+      "alt": "가로로 긴 화선지에 ‘물소리’ 세 글자를 흐르듯 이어 쓴 작품",
+      "caption": "",
+      "credit": "이도현 작가 제공",
+      "artworkTitle": "물소리",
+      "artist": "이도현",
+      "source": "",
+      "transcription": "물소리",
+      "scriptStyle": "한글 흘림",
+      "materials": "화선지에 먹, 120×50cm",
+      "thumb": {
+        "src": "/media/12eea5cb6cf4384526e1585b00747e824c4a3856b929a53ac910d7a0296701fd.jpg",
+        "width": 480,
+        "height": 200,
+        "bytes": 14346
+      },
+      "body": {
+        "src": "/media/e759e7bd3fb1ad797f6c31f9ffed945db51a9b5ddae689e0f9e79042b7d478cf.jpg",
+        "width": 1280,
+        "height": 533,
+        "bytes": 67494
+      },
+      "large": {
+        "src": "/media/bb626dc499b8fd7ca3de07b9f1110e4fe43d2539ceab7d73084bedf451dffa5d.jpg",
+        "width": 1920,
+        "height": 800,
+        "bytes": 136979
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "작가 제공 작품 정보 (가상)",
+      "url": "",
+      "type": "interview"
+    }
+  ],
+  "event": null,
+  "corrections": [],
+  "tags": [
+    "이 주의 작품",
+    "이도현"
+  ],
+  "isOriginal": true,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}

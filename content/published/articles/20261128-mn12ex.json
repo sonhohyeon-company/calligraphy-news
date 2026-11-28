@@ -1,0 +1,115 @@
+{
+  "id": "5abdde24-fa62-4b15-8857-e4ff6e4bf85e",
+  "revisionId": "c679e19d-95e0-4723-98eb-b6120ed76f3d",
+  "slug": "20261128-mn12ex",
+  "title": "연하장에 쓸 한 줄… 손글씨 연하장 공모 이번 주 마감",
+  "subtitle": "",
+  "summary": "은행나무도서관이 새해 인사말을 손글씨로 쓴 연하장을 11월 30일(월)까지 받는다. 뽑힌 10점은 도서관 연하장으로 인쇄된다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "은행나무도서관이 새해 인사말을 손글씨로 쓴 연하장을 11월 30일(월)까지 받는다."
+          }
+        ]
+      },
+      {
+        "type": "bulletList",
+        "content": [
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "크기: 엽서(10×15cm)"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "도구: 붓·펜·마카 모두 가능"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "listItem",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "한 사람당 2점까지"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "뽑힌 작품 10점은 도서관 연하장 1천 장으로 인쇄해 이용자에게 나눠 준다. 작품을 낸 사람 모두에게 엽서 세트를 준다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "은행나무도서관이 새해 인사말을 손글씨로 쓴 연하장을 11월 30일(월)까지 받는다.\n크기: 엽서(10×15cm)\n도구: 붓·펜·마카 모두 가능\n한 사람당 2점까지\n뽑힌 작품 10점은 도서관 연하장 1천 장으로 인쇄해 이용자에게 나눠 준다. 작품을 낸 사람 모두에게 엽서 세트를 준다.",
+  "categorySlug": "contests",
+  "type": "contest",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T03:58:05.6+00:00",
+  "modifiedAt": "2026-11-28T03:58:05.6+00:00",
+  "image": null,
+  "photos": [],
+  "sources": [
+    {
+      "name": "은행나무도서관 공지 (가상)",
+      "url": "",
+      "type": "official"
+    }
+  ],
+  "event": {
+    "name": "손글씨 연하장 공모",
+    "organizer": "은행나무도서관",
+    "startDate": "2026-11-08",
+    "endDate": "2026-11-30",
+    "deadlineText": "11월 30일(월)까지 도서관 방문 또는 우편",
+    "venue": "은행나무도서관 1층 안내데스크",
+    "target": "도서관 회원 누구나",
+    "officialUrl": "",
+    "contact": "",
+    "checkedAt": "2026-11-28"
+  },
+  "corrections": [],
+  "tags": [
+    "공모전",
+    "연하장"
+  ],
+  "isOriginal": false,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}

@@ -1,0 +1,429 @@
+{
+  "id": "fc1fde0f-4e4a-4f01-b88b-91eccc90c5ad",
+  "revisionId": "6d035464-7a74-41d3-9bdb-9a1586aff70e",
+  "slug": "20261128-rbja4m",
+  "title": "제4회 한글 손글씨 공모전 대상에 최윤슬 「봄빛」",
+  "subtitle": "두 글자 사이 긴 여백… 심사위원 “쓰지 않은 자리까지 읽힌다”",
+  "summary": "제4회 한글 손글씨 공모전 대상은 ‘봄빛’ 두 글자를 세로로 쓴 최윤슬의 「봄빛」이 받았다. 최우수상은 한지우의 「여백」과 이도현의 「물소리」다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "1fb6e0bc-8cdf-48a3-9ae1-e90e1006b37e"
+        }
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "제4회 한글 손글씨 공모전 대상은 최윤슬의 「봄빛」에 돌아갔다. ‘봄빛’ 두 글자를 세로로 쓰면서 두 글자 사이를 길게 비웠다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "윗글자는 넓게 펼치고 아랫글자는 길게 내려썼다. 같은 붓으로 쓴 두 글자에서 서로 다른 속도가 느껴진다는 평을 받았다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "최우수상 「여백」·「물소리」"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "한지우의 「여백」은 종이 위쪽에만 글씨를 두고 아래를 통째로 비웠다. 심사위원장은 “쓰지 않은 자리까지 작품으로 읽힌다”고 평했다."
+          }
+        ]
+      },
+      {
+        "type": "figure",
+        "attrs": {
+          "mediaId": "6b9b616a-2feb-4daa-a05b-22265ff43cc5"
+        }
+      },
+      {
+        "type": "table",
+        "content": [
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "상"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "작가"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "작품"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "대상"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "최윤슬"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "「봄빛」"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "최우수상"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "한지우"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "「여백」"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "최우수상"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "이도현"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "「물소리」"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "우수상"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "4명"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "연구회 누리집 참고"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "수상작 32점은 다음 달 연구회 전시실에서 한 달 동안 전시된다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "제4회 한글 손글씨 공모전 대상은 최윤슬의 「봄빛」에 돌아갔다. ‘봄빛’ 두 글자를 세로로 쓰면서 두 글자 사이를 길게 비웠다.\n윗글자는 넓게 펼치고 아랫글자는 길게 내려썼다. 같은 붓으로 쓴 두 글자에서 서로 다른 속도가 느껴진다는 평을 받았다.\n최우수상 「여백」·「물소리」\n한지우의 「여백」은 종이 위쪽에만 글씨를 두고 아래를 통째로 비웠다. 심사위원장은 “쓰지 않은 자리까지 작품으로 읽힌다”고 평했다.\n상\n작가\n작품\n대상\n최윤슬\n「봄빛」\n최우수상\n한지우\n「여백」\n최우수상\n이도현\n「물소리」\n우수상\n4명\n연구회 누리집 참고\n수상작 32점은 다음 달 연구회 전시실에서 한 달 동안 전시된다.",
+  "categorySlug": "contests",
+  "type": "news",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T04:05:05.684+00:00",
+  "modifiedAt": "2026-11-28T04:05:05.684+00:00",
+  "image": {
+    "id": "1fb6e0bc-8cdf-48a3-9ae1-e90e1006b37e",
+    "alt": "흰 화선지에 ‘봄빛’ 두 글자를 위에서 아래로 굵게 쓰고 아래에 붉은 낙관을 찍은 세로 작품",
+    "caption": "",
+    "credit": "최윤슬 작가 제공",
+    "artworkTitle": "봄빛",
+    "artist": "최윤슬",
+    "source": "",
+    "transcription": "봄빛",
+    "scriptStyle": "한글 정자",
+    "materials": "화선지에 먹, 35×105cm",
+    "thumb": {
+      "src": "/media/bbd20ce10aaa018bab8d6563d0abde5045b2c1544f2e94d0402901c02b9643e5.jpg",
+      "width": 160,
+      "height": 480,
+      "bytes": 11835
+    },
+    "body": {
+      "src": "/media/d53c07843da5c4a6315945c28e1f438455523fe29da9ff08feb6e133ddc252eb.jpg",
+      "width": 427,
+      "height": 1280,
+      "bytes": 54178
+    },
+    "large": {
+      "src": "/media/77aec683420425c4ea472369b471b75cb4f154ad89e41b0d4abf3ef50a539aba.jpg",
+      "width": 640,
+      "height": 1920,
+      "bytes": 106633
+    }
+  },
+  "photos": [
+    {
+      "id": "1fb6e0bc-8cdf-48a3-9ae1-e90e1006b37e",
+      "alt": "흰 화선지에 ‘봄빛’ 두 글자를 위에서 아래로 굵게 쓰고 아래에 붉은 낙관을 찍은 세로 작품",
+      "caption": "",
+      "credit": "최윤슬 작가 제공",
+      "artworkTitle": "봄빛",
+      "artist": "최윤슬",
+      "source": "",
+      "transcription": "봄빛",
+      "scriptStyle": "한글 정자",
+      "materials": "화선지에 먹, 35×105cm",
+      "thumb": {
+        "src": "/media/bbd20ce10aaa018bab8d6563d0abde5045b2c1544f2e94d0402901c02b9643e5.jpg",
+        "width": 160,
+        "height": 480,
+        "bytes": 11835
+      },
+      "body": {
+        "src": "/media/d53c07843da5c4a6315945c28e1f438455523fe29da9ff08feb6e133ddc252eb.jpg",
+        "width": 427,
+        "height": 1280,
+        "bytes": 54178
+      },
+      "large": {
+        "src": "/media/77aec683420425c4ea472369b471b75cb4f154ad89e41b0d4abf3ef50a539aba.jpg",
+        "width": 640,
+        "height": 1920,
+        "bytes": 106633
+      }
+    },
+    {
+      "id": "6b9b616a-2feb-4daa-a05b-22265ff43cc5",
+      "alt": "흰 화선지 위쪽에 ‘여백’ 두 글자를 세로로 쓰고 아래를 비워 둔 작품",
+      "caption": "",
+      "credit": "한지우 작가 제공",
+      "artworkTitle": "여백",
+      "artist": "한지우",
+      "source": "",
+      "transcription": "여백",
+      "scriptStyle": "한글 정자",
+      "materials": "화선지에 먹, 40×100cm",
+      "thumb": {
+        "src": "/media/5300032147a168b680ac5dc4e3f3e1d373c823df7e59decb6d4a0c5722e27ddc.jpg",
+        "width": 196,
+        "height": 480,
+        "bytes": 10857
+      },
+      "body": {
+        "src": "/media/8776ae8c016581302ec9bedf7c22c2059608541eb77fdf7f93db9ba46c383bff.jpg",
+        "width": 524,
+        "height": 1280,
+        "bytes": 62696
+      },
+      "large": {
+        "src": "/media/682cf2e5816a2818e5381f846aeb248cca68537d4b6698bd1806355b6150cee4.jpg",
+        "width": 785,
+        "height": 1920,
+        "bytes": 136647
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "한글손글씨연구회 심사 결과 발표 (가상)",
+      "url": "",
+      "type": "interview"
+    }
+  ],
+  "event": null,
+  "corrections": [],
+  "tags": [
+    "공모전",
+    "수상작"
+  ],
+  "isOriginal": true,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}

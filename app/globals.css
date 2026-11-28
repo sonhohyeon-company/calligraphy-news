@@ -1,0 +1,220 @@
+@import 'tailwindcss';
+
+/*
+  디자인 v9 (2026-11-27): ‘캘리그라피 전문 일간지’ — 인터넷 신문의 1면 짜임(가운데 붓 제호, 날짜 줄, 단 나눔 괘선,
+  제목 위계)에 캘리그라피를 주인공으로: 1면 ‘이 주의 작품’, 작품 갤러리 줄.
+  - 글꼴: 큰 제목·섹션 이름 Hahmlet 굵게(신문 명조), 목록 제목·본문 기기 기본 한글 글꼴, 석문·작품명 Song Myung(붓)
+  - 색: 흰 지면·먹색, 강조는 인주 주홍 하나, 어두운 면은 먹색(작품 갤러리·판권). 대비 측정: docs/TEST_REPORT.md 3절
+*/
+@theme {
+  --color-paper: #ffffff;
+  --color-sheet: #ffffff;
+  --color-white: #ffffff;
+  --color-ink: #121417;
+  --color-muted: #5d6470; /* 흰 바탕 5.96:1, 옅은 쪽빛 5.41:1 */
+  --color-accent: #b03621; /* 주홍: 흰 바탕 6.18:1, 옅은 주홍 위 5.38:1 */
+  --color-accent-tint: #fbece9;
+  --color-seal: #b03621; /* 인주 주홍: 편집국에서도 바뀌지 않는 강조 (새 기사 쓰기·주의) */
+  --color-line: #e3e6eb; /* 장식 구분선 */
+  --color-line-strong: #8b929e; /* 입력·단추 경계 */
+  --color-mat: #f2f4f7; /* 옅은 쪽빛 회색: 사진 여백·작가 이야기 띠 */
+  --color-mat-edge: #e3e6eb;
+  --color-stone: #f2f4f7; /* 요점·표 머리 */
+  --color-dark: #17191c; /* 먹: 작품 갤러리·판권 (흰 글자 17.6:1) */
+  --color-on-dark-muted: #b4b8c0; /* 먹 위 보조 글자 */
+  --color-on-dark-accent: #f2a493; /* 먹 위 강조 */
+  /* 편집국 주동작은 쪽빛 단추 (한 화면에 하나) */
+  --color-indigo: #1d2847;
+  --color-indigo-dark: #121a33;
+  --color-indigo-tint: #e9ecf4;
+  --color-warn: #7a4b00;
+  --color-warn-tint: #fbf0d9;
+  --color-error: #b42318;
+  --color-error-tint: #fdecea;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --font-serif: var(--font-display), 'Noto Serif KR', AppleMyungjo, Batang, serif;
+  --font-brush: 'Song Myung', 'Noto Serif KR', AppleMyungjo, Batang, '바탕', serif;
+}
+
+@layer base {
+  /* 글자 크기는 브라우저 확대·글꼴 설정으로 조절한다. 모든 크기가 rem 이라 함께 재배치된다 */
+  /* 글자 크기 기준: 독자 화면 15px, 편집국 14px (브라우저 글꼴 설정에 비례). 모든 크기가 rem 이라 함께 바뀐다 */
+  html { font-size: 93.75%; -webkit-text-size-adjust: 100%; }
+  html:has([data-admin]) { font-size: 87.5%; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.65;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all; /* 어절 단위 줄바꿈 */
+    overflow-wrap: anywhere;
+    overflow-x: clip; /* 화면 끝까지 닿는 띠(.bleed)가 가로 넘김을 만들지 않게 */
+  }
+}
+
+@layer components {
+  .font-brush { font-family: var(--font-brush); font-weight: 400; }
+  .wrap { width: calc(100% - 2.5rem); max-width: 80rem; margin-inline: auto; }
+  /* 본문 상자를 벗어나 화면 양 끝까지 닿는 띠 */
+  .bleed { margin-inline: calc(50% - 50vw); }
+
+  a { color: inherit; }
+  a.link, .prose-ko a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  a.link:hover, .prose-ko a:hover { color: var(--color-accent); text-decoration-thickness: 2px; }
+  a.headline, .prose-ko a.btn { text-decoration: none; }
+  a.headline:hover, a.headline:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+
+  .skip-link { position: absolute; left: 1rem; top: -10rem; z-index: 100; background: var(--color-ink); color: #fff; padding: 0.75rem 1.25rem; font-weight: 700; }
+  .skip-link:focus { top: 1rem; }
+
+  /* 섹션 머리: 위 먹선 1px + 명조 섹션명 + 오른쪽 ‘전체 보기’ */
+  /* 섹션 머리(신문식): 위 먹선 2px + 명조 섹션 이름 + 오른쪽 ‘더보기’ */
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-top: 2px solid var(--color-ink); padding-top: 0.5rem; margin-bottom: 0.75rem; }
+  .sec-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.375rem; line-height: 1.4; letter-spacing: -0.03em; }
+  @media (min-width: 64rem) { .sec-title { font-size: 1.5rem; } }
+  /* 명조 제목: 어절을 지키고 줄 끝을 고르게 */
+  /* 목록 제목은 기기 글꼴 굵게(작은 크기에서 또렷하고 글꼴 내려받기가 줄어든다). 큰 제목만 명조 */
+  .serif { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0.02em; text-wrap: pretty; }
+  /* 큰 제목: 굵은 신문 명조 */
+  .display { font-family: var(--font-serif); font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
+  /* 신문 단 나눔: 단 사이 세로 괘선 (PC) */
+  @media (min-width: 64rem) { .col-rules > * + * { border-left: 1px solid var(--color-line); padding-left: 1.5rem; } }
+  .more { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+  /* 꺾쇠(›)는 글자가 아니라 선으로 그려 글줄 가운데에 맞춘다: .more 뒤, .chev(목록 줄 끝), 펼침 칸(details) 끝 */
+  .more::after, .chev { content: ''; flex: none; width: 0.4em; height: 0.4em; border-right: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor; transform: rotate(-45deg); }
+  .chev { width: 0.55em; height: 0.55em; color: var(--color-muted); margin-right: 0.2em; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: ''; flex: none; display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.6em; border-right: 1.75px solid currentColor; border-bottom: 1.75px solid currentColor; opacity: 0.55; transform: translateY(-0.18em) rotate(45deg); transition: transform 0.15s; }
+  details[open] > summary::after { transform: translateY(0.1em) rotate(-135deg); }
+  .more:hover { color: var(--color-ink); }
+
+  /* 목록 한 줄 전체를 누를 수 있게: 제목 링크가 줄 전체를 덮는다 (읽기 이름은 제목 그대로) */
+  .row-link { position: relative; }
+  .row-link a.stretch::after { content: ''; position: absolute; inset: 0; }
+  .row-link:hover a.stretch { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .row-link a.stretch:focus-visible { outline: none; }
+  .row-link:has(a.stretch:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  /* 기사 사이 괘선 */
+  .rule-list > * + * { border-top: 1px solid var(--color-line); }
+
+  /* 상태 표시: 모양 + 글자 + 색 */
+  .status { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 1rem; white-space: nowrap; }
+  .status::before { content: ''; width: 0.65rem; height: 0.65rem; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+  .status[data-status='open'] { color: var(--color-accent); }
+  .status[data-status='open']::before { background: currentColor; }
+  .status[data-status='upcoming'] { color: var(--color-ink); }
+  .status[data-status='closed'], .status[data-status='unknown'] { color: var(--color-muted); }
+  .status[data-status='closed']::before { border-radius: 0; height: 2px; border-width: 1px; }
+
+  /* ── 공용 단추·입력·배지 (독자 화면·편집국 공통). 편집국은 아래 [data-admin] 에서 조금 더 촘촘하게 ── */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.75rem; min-width: 2.75rem; padding: 0 1.05rem; font-weight: 600; font-size: 1rem; line-height: 1.2; white-space: nowrap; border: 1px solid #c9ced6; border-radius: 8px; background: #fff; color: var(--color-ink); cursor: pointer; text-decoration: none; transition: background-color 0.12s, border-color 0.12s, color 0.12s; }
+  .btn:hover { background: #f3f4f6; border-color: #aeb4be; }
+  .btn > svg { flex: none; width: 1.15em; height: 1.15em; }
+  .btn-primary { background: var(--color-indigo); border-color: var(--color-indigo); color: #fff; }
+  .btn-primary:hover { background: var(--color-indigo-dark); border-color: var(--color-indigo-dark); }
+  .btn-ink { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .btn-seal { background: var(--color-seal); border-color: var(--color-seal); color: #fff; }
+  .btn-ink:hover, .btn-seal:hover { background: #962c19; border-color: #962c19; }
+  .btn-ghost { border-color: transparent; background: transparent; }
+  .btn-ghost:hover { background: #eceef1; border-color: transparent; }
+  .btn-danger { border-color: #e3b3ab; color: var(--color-error); }
+  .btn-danger:hover { background: var(--color-error-tint); border-color: var(--color-error); }
+  .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .btn-sm { min-height: 2.75rem; padding: 0 0.85rem; font-size: 0.9375rem; }
+  .input { display: block; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.8rem; border: 1px solid #c9ced6; border-radius: 8px; background: #fff; color: var(--color-ink); font-size: 1rem; line-height: 1.5; transition: border-color 0.12s; }
+  .input:hover { border-color: #aeb4be; }
+  .input:focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 0; border-color: var(--color-indigo); }
+  .input::placeholder { color: #9aa0aa; }
+  .input:disabled { background: #f3f4f6; color: var(--color-muted); }
+  select.input { appearance: none; padding-right: 2.25rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%235d6470' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 0.7rem; }
+  textarea.input { min-height: 6rem; padding-block: 0.625rem; line-height: 1.6; }
+  input[type='checkbox'], input[type='radio'] { accent-color: var(--color-indigo); }
+  .label { display: block; font-weight: 600; font-size: 0.9643rem; line-height: 1.4; margin-bottom: 0.4rem; }
+  .hint { color: var(--color-muted); font-size: 0.9286rem; line-height: 1.55; margin-top: 0.375rem; }
+  .badge { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 1.5rem; padding: 0.125rem 0.55rem; border-radius: 999px; font-size: 0.8571rem; font-weight: 600; line-height: 1.25; white-space: nowrap; }
+  .badge-open { color: var(--color-indigo); background: var(--color-indigo-tint); }
+  .badge-upcoming { color: var(--color-warn); background: var(--color-warn-tint); }
+  .badge-closed { color: #4b515c; background: #eceef1; }
+  .badge-seal { color: var(--color-error); background: var(--color-error-tint); }
+  .badge-dot::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; flex: none; }
+
+  /* ── 편집국 ‘편집 데스크’: 먹색 왼쪽 메뉴, 회색 책상 위 흰 지면, 명조 화면 제목, 쪽빛 주동작, 주홍은 ‘새 기사 쓰기’와 주의 표시에만 ── */
+  .card { background: #fff; border: 1px solid var(--color-line); border-radius: 12px; }
+  .card-title { font-size: 1.0714rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; min-height: 3.25rem; padding: 0.625rem 1.125rem; border-bottom: 1px solid var(--color-line); }
+  .page-title { font-family: var(--font-serif); font-weight: 700; font-size: 1.75rem; line-height: 1.3; letter-spacing: -0.035em; }
+  /* 표처럼 읽는 목록: 줄 사이 옅은 선, 마우스를 올리면 줄 배경 */
+  .rows > * + * { border-top: 1px solid var(--color-line); }
+  .rows > .row-hover:hover { background: #fafbfc; }
+  [data-admin] .btn { min-height: 2.625rem; }
+  [data-admin] .btn-sm { min-height: 2.25rem; padding: 0 0.75rem; border-radius: 7px; }
+  [data-admin] .input { min-height: 2.625rem; }
+  /* 휴대전화에서 입력 칸 글자가 16px 보다 작으면 화면이 저절로 확대되므로 16px 로 */
+  @media (max-width: 47.99rem) { .input { font-size: 16px; } }
+
+  /* 기사 본문 */
+  /* 기사 본문: 18px(휴대전화)·19px, 줄 간격 1.85. 글줄은 42rem 까지, 사진·표는 기사 칸 전체 */
+  .prose-ko { font-size: 1.125rem; line-height: 1.85; letter-spacing: -0.012em; }
+  @media (min-width: 48rem) { .prose-ko { font-size: 1.1875rem; } }
+  .prose-ko > * + * { margin-top: 1.25em; }
+  .prose-ko > :is(p, h2, h3, ul, ol, blockquote) { max-width: 42rem; }
+  .prose-ko h2 { font-size: 1.5rem; line-height: 1.5; font-weight: 800; letter-spacing: -0.025em; margin-top: 2em; }
+  @media (min-width: 64rem) { .prose-ko h2 { font-size: 1.75rem; line-height: 1.45; } }
+  .prose-ko h3 { font-size: 1.25rem; line-height: 1.5; font-weight: 700; margin-top: 1.6em; }
+  .prose-ko blockquote { font-size: 1.25rem; font-weight: 600; line-height: 1.7; padding: 0.1em 0 0.1em 1.1em; border-left: 3px solid var(--color-accent); }
+  .prose-ko ul { list-style: disc; padding-left: 1.4em; }
+  .prose-ko ol { list-style: decimal; padding-left: 1.6em; }
+  .prose-ko li + li { margin-top: 0.35em; }
+  .prose-ko hr { border: 0; border-top: 1px solid var(--color-line); margin: 2em 0; }
+  .prose-ko strong { font-weight: 800; }
+  .table-wrap { overflow-x: auto; }
+  .prose-ko table { border-collapse: collapse; width: 100%; font-size: 1.0625rem; line-height: 1.6; border-top: 1px solid var(--color-line-strong); }
+  .prose-ko th, .prose-ko td { border-bottom: 1px solid var(--color-line); padding: 0.6em 0.75em; text-align: left; vertical-align: top; min-width: 6em; }
+  .prose-ko th { font-weight: 700; background: var(--color-stone); }
+
+  /* 사진·작품: 원래 비율, 자르지 않음. 남는 면은 매트색 */
+  .mat { background: var(--color-mat); }
+  .artwork-img { display: block; max-width: 100%; height: auto; margin-inline: auto; width: auto; object-fit: contain; }
+
+  /* 가로 띠(작품 띠, 모바일 메뉴): 손으로 넘기는 가로 스크롤 */
+  .strip { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .strip > * { scroll-snap-align: start; flex: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+dialog::backdrop { background: rgb(10 10 10 / 0.86); }
+/* 전체 화면 창이 열린 동안 뒤 화면이 따라 움직이지 않게 */
+html:has(dialog[open]) { overflow: hidden; }
+
+@media print {
+  header nav, .no-print, footer { display: none !important; }
+}
+
+/* 기사 본문 편집기 (SunEditor): 편집국 색·글꼴, 본문은 독자 화면과 비슷한 크기. 레이어 밖에 둬야 SunEditor 기본 CSS 를 이긴다 */
+.article-editor .sun-editor { border: 1px solid var(--color-line); border-radius: 10px; font-family: var(--font-sans); }
+.article-editor .sun-editor .se-toolbar { background: #f8f9fb; outline: 0; border-bottom: 1px solid var(--color-line); border-radius: 10px 10px 0 0; padding: 4px 6px; }
+.article-editor .sun-editor .se-btn-module-border { border: 0; border-right: 1px solid var(--color-line); border-radius: 0; padding-right: 4px; margin-right: 4px; }
+.article-editor .sun-editor .se-btn { height: 36px; min-width: 36px; color: #2b2f36; border-radius: 6px; }
+.article-editor .sun-editor .se-btn-text { display: inline-flex; width: auto; align-items: center; gap: 5px; padding: 0 10px; font-size: 0.875rem; font-weight: 600; }
+.article-editor .sun-editor .se-btn-photo { background: var(--color-indigo); color: #fff; }
+.article-editor .sun-editor .se-btn-photo:hover, .article-editor .sun-editor .se-btn-photo:focus { background: var(--color-indigo-dark); color: #fff; }
+.article-editor .sun-editor .se-wrapper .se-placeholder { font-size: 1.0625rem; padding: 24px 28px; }
+.article-editor .sun-editor-editable { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink); padding: 24px 28px; }
+.article-editor .sun-editor-editable p { margin: 0 0 1em; }
+.article-editor .sun-editor-editable h2 { font-size: 1.375rem; font-weight: 800; line-height: 1.4; margin: 1.6em 0 0.6em; }
+.article-editor .sun-editor-editable h3 { font-size: 1.1875rem; font-weight: 700; line-height: 1.4; margin: 1.4em 0 0.5em; }
+.article-editor .sun-editor-editable blockquote { border-left: 3px solid var(--color-ink); margin: 1.2em 0; padding: 0 0 0 1em; color: inherit; font-weight: 600; }
+.article-editor .sun-editor-editable table th { background: var(--color-mat); font-weight: 700; }
+.article-editor .sun-editor-editable .se-image-container figure { width: auto !important; max-width: 100%; margin: 0 auto; }
+.article-editor .sun-editor-editable .se-image-container img { width: auto !important; height: auto !important; max-width: 100%; max-height: 26rem; margin: 0 auto; background: var(--color-mat); }
+.article-editor .sun-editor .se-btn-text svg { fill: none; width: 16px; height: 16px; }

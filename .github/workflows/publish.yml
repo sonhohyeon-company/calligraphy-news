@@ -1,0 +1,52 @@
+# 기사 발행 워크플로: 편집국(/admin)의 '기사 발행'이 workflow_dispatch 로 실행한다.
+# 대기 중인 모든 발행 작업을 한 번에 처리(스냅샷 → 빌드 확인 → 커밋·푸시 → 운영 release.json 확인 → DB 확정).
+# 같은 그룹은 한 번에 하나만 실행된다. 대기 run 이 취소돼도 다음 run 이 남은 작업을 처리한다.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 실행 사유 (기록용)
+        required: false
+        default: manual
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Vercel Hobby + 비공개 저장소는 커밋 작성자가 저장소 소유자여야 자동 배포될 수 있다 (docs/DEPLOYMENT.md)
+      - name: 커밋 작성자 설정
+        env:
+          GIT_NAME: ${{ vars.PUBLISH_GIT_NAME }}
+          GIT_EMAIL: ${{ vars.PUBLISH_GIT_EMAIL }}
+        run: |
+          git config user.name "${GIT_NAME:-calligraphy-news-publisher}"
+          git config user.email "${GIT_EMAIL:-publisher@users.noreply.github.com}"
+      - name: 발행 실행
+        run: npx tsx scripts/publish.ts
+        env:
+          PUBLISH_MODE: github
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+          SITE_INDEXING: ${{ vars.SITE_INDEXING }}
+          PUBLISH_VERIFY_URL: ${{ vars.SITE_URL }}
+          DEPLOY_MODE: ${{ vars.DEPLOY_MODE }}
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
