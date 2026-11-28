@@ -1,6 +1,6 @@
 {
-  "releaseId": "r20261128235143-1904",
-  "generatedAt": "2026-11-28T14:51:43.946Z",
+  "releaseId": "r20261128235244-ab50",
+  "generatedAt": "2026-11-28T14:52:44.895Z",
   "articles": [
     {
       "id": "04b84beb-08c0-48ac-ac2f-cbc893024e2a",
@@ -33,6 +33,10 @@
     {
       "id": "e374d522-0b22-4652-88ae-45edc69a6216",
       "revisionId": "df8e5ab3-c73d-45f1-b562-9447eaadc6d2"
+    },
+    {
+      "id": "e6ba0f69-d9e2-45e5-8e4f-337f3d638151",
+      "revisionId": "9a5921f4-636e-43eb-bf61-a197ce216e3d"
     }
   ]
 }

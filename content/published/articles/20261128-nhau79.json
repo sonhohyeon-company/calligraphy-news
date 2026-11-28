@@ -95,8 +95,8 @@
   "categorySlug": "artists",
   "type": "artwork",
   "authorSlug": "kim-sangdon",
-  "publishedAt": "2026-11-28T14:51:43.946Z",
-  "modifiedAt": "2026-11-28T14:51:43.946Z",
+  "publishedAt": "2026-11-28T14:51:43.946+00:00",
+  "modifiedAt": "2026-11-28T14:51:43.946+00:00",
   "image": {
     "id": "36b3aca3-49cd-4e90-9844-981451171d71",
     "alt": "흰 화선지에 ‘봄빛’ 두 글자를 위에서 아래로 굵게 쓰고 아래에 붉은 낙관을 찍은 세로 작품",
