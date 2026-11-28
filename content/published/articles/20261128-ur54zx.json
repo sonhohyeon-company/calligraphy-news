@@ -1,0 +1,111 @@
+{
+  "id": "36565c39-22b3-40fb-be27-f29bc2372126",
+  "revisionId": "85945093-e1fc-4e6b-a5b1-50cc34c103e1",
+  "slug": "20261128-ur54zx",
+  "title": "[샘플] 여백은 쉬는 자리가 아니다",
+  "subtitle": "",
+  "summary": "캘리그라피에서 여백은 글자를 쓰고 남은 자리가 아니다. 글자보다 먼저 정해야 하는 자리다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "처음 붓을 잡은 사람은 종이를 글자로 채우려 한다. 빈 곳이 남으면 실패한 것 같아서다. 그러나 잘 쓴 작품일수록 빈 곳이 넓다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "여백은 글자를 쓰고 남은 자리가 아니다. 글자를 어디에 둘지 정하는 순간 여백도 함께 정해진다. 그래서 여백은 글자보다 먼저 생각해야 한다."
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "여백을 정하지 않고 쓴 글씨는 말을 쉬지 않고 하는 사람과 같다."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "빈 곳에도 무게가 있다"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "같은 두 글자를 써도 종이 위쪽에 두면 아래가 무겁게, 아래쪽에 두면 위가 무겁게 느껴진다. 빈 곳도 화면의 무게를 나눠 든다는 뜻이다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "다음에 붓을 들면 글자를 쓰기 전에 종이를 먼저 오래 보자. 어디를 비울지 정하고 나면, 글자는 생각보다 쉽게 자리를 찾는다."
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "이 글은 신문 화면 구성을 보여 주기 위한 샘플 칼럼입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "처음 붓을 잡은 사람은 종이를 글자로 채우려 한다. 빈 곳이 남으면 실패한 것 같아서다. 그러나 잘 쓴 작품일수록 빈 곳이 넓다.\n여백은 글자를 쓰고 남은 자리가 아니다. 글자를 어디에 둘지 정하는 순간 여백도 함께 정해진다. 그래서 여백은 글자보다 먼저 생각해야 한다.\n여백을 정하지 않고 쓴 글씨는 말을 쉬지 않고 하는 사람과 같다.\n빈 곳에도 무게가 있다\n같은 두 글자를 써도 종이 위쪽에 두면 아래가 무겁게, 아래쪽에 두면 위가 무겁게 느껴진다. 빈 곳도 화면의 무게를 나눠 든다는 뜻이다.\n다음에 붓을 들면 글자를 쓰기 전에 종이를 먼저 오래 보자. 어디를 비울지 정하고 나면, 글자는 생각보다 쉽게 자리를 찾는다.\n이 글은 신문 화면 구성을 보여 주기 위한 샘플 칼럼입니다.",
+  "categorySlug": "columns",
+  "type": "column",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T14:55:20.937Z",
+  "modifiedAt": "2026-11-28T14:55:20.937Z",
+  "image": null,
+  "photos": [],
+  "sources": [
+    {
+      "name": "필자 기고 (가상 · 샘플 기사)",
+      "url": "",
+      "type": "other"
+    }
+  ],
+  "event": null,
+  "corrections": [],
+  "tags": [
+    "샘플",
+    "칼럼",
+    "여백"
+  ],
+  "isOriginal": false,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}
