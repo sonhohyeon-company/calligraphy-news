@@ -1,0 +1,433 @@
+{
+  "id": "5a430f0e-22cf-4fe8-8155-45765f75bc05",
+  "revisionId": "a214720d-e014-46c8-99dc-211e09c0e027",
+  "slug": "20261128-kwoshv",
+  "title": "[샘플] 먹과 여백 사이를 걷다… 정하윤 개인전 「먹과 여백」",
+  "subtitle": "30년 붓글씨를 정리한 신작 40점, 세 개의 방에 나눠 걸어",
+  "summary": "캘리그라피 작가 정하윤의 개인전 「먹과 여백」이 가람아트홀 제1전시실에서 열리고 있다. 신작 40점을 크기와 여백에 따라 세 공간으로 나눠 걸었다.",
+  "keyPoints": [],
+  "body": {
+    "type": "doc",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "캘리그라피 작가 정하윤의 개인전 「먹과 여백」이 11월 22일(일)부터 가람아트홀 제1전시실에서 열리고 있다. 지난 3년 동안 쓴 신작 40점을 처음 공개하는 자리다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "세 개의 방, 세 가지 여백"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "전시장은 세 공간으로 나뉜다. 첫 방에는 한 글자를 크게 쓴 작품을, 둘째 방에는 시 한 편을 세로로 내려 쓴 족자를, 마지막 방에는 글자보다 빈 종이가 더 넓은 소품을 걸었다."
+          }
+        ]
+      },
+      {
+        "type": "blockquote",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "“글씨를 쓰는 시간보다 종이를 바라보는 시간이 더 길었습니다. 어디를 비워 둘지 정하는 게 제 작업의 절반이에요.” — 정하윤 작가"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "둘째 방의 「달그림자」는 족자 한가운데 옇은 원 하나를 두고 짧은 획들을 위에서 아래로 흘렸다. 가까이 서면 획이, 멀리 서면 원이 먼저 보인다."
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "attrs": {
+          "level": 2
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "관람 안내"
+          }
+        ]
+      },
+      {
+        "type": "table",
+        "content": [
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "항목"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableHeader",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "내용"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "figure",
+                    "attrs": {
+                      "mediaId": "4b1b78d4-9bee-4a46-b881-6de8e875b8d5"
+                    }
+                  },
+                  {
+                    "type": "figure",
+                    "attrs": {
+                      "mediaId": "e34e0082-5c89-4bdb-92e7-725b0a0105aa"
+                    }
+                  },
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "기간"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "11월 22일(일) ~ 12월 13일(일), 월요일 휴관"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "시간"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "오전 10시 ~ 오후 6시"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "장소"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "가람아트홀 제1전시실"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "관람료"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "무료"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "tableRow",
+            "content": [
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "작가와의 대화"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "tableCell",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "매주 토요일 오후 2시"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "이 기사는 신문 화면 구성을 보여 주기 위한 샘플입니다. 작가·전시·장소는 모두 가상입니다."
+          }
+        ]
+      }
+    ]
+  },
+  "bodyText": "캘리그라피 작가 정하윤의 개인전 「먹과 여백」이 11월 22일(일)부터 가람아트홀 제1전시실에서 열리고 있다. 지난 3년 동안 쓴 신작 40점을 처음 공개하는 자리다.\n세 개의 방, 세 가지 여백\n전시장은 세 공간으로 나뉜다. 첫 방에는 한 글자를 크게 쓴 작품을, 둘째 방에는 시 한 편을 세로로 내려 쓴 족자를, 마지막 방에는 글자보다 빈 종이가 더 넓은 소품을 걸었다.\n“글씨를 쓰는 시간보다 종이를 바라보는 시간이 더 길었습니다. 어디를 비워 둘지 정하는 게 제 작업의 절반이에요.” — 정하윤 작가\n둘째 방의 「달그림자」는 족자 한가운데 옇은 원 하나를 두고 짧은 획들을 위에서 아래로 흘렸다. 가까이 서면 획이, 멀리 서면 원이 먼저 보인다.\n관람 안내\n항목\n내용\n기간\n11월 22일(일) ~ 12월 13일(일), 월요일 휴관\n시간\n오전 10시 ~ 오후 6시\n장소\n가람아트홀 제1전시실\n관람료\n무료\n작가와의 대화\n매주 토요일 오후 2시\n이 기사는 신문 화면 구성을 보여 주기 위한 샘플입니다. 작가·전시·장소는 모두 가상입니다.",
+  "categorySlug": "exhibitions",
+  "type": "exhibition",
+  "authorSlug": "kim-sangdon",
+  "publishedAt": "2026-11-28T15:07:05.951Z",
+  "modifiedAt": "2026-11-28T15:07:05.951Z",
+  "image": {
+    "id": "4b1b78d4-9bee-4a46-b881-6de8e875b8d5",
+    "alt": "나무 바닥 전시실 흰 벽에 크기가 다른 먹 작품 다섯 점이 나란히 걸려 있다",
+    "caption": "[샘플] 정하윤 개인전 「먹과 여백」 두 번째 전시실",
+    "credit": "샘플 이미지 (AI 생성)",
+    "artworkTitle": "",
+    "artist": "",
+    "source": "",
+    "transcription": "",
+    "scriptStyle": "",
+    "materials": "",
+    "thumb": {
+      "src": "/media/2622e698b17135f68616e277bceb1583e6db50fe881cb5c3dd0f9382a0c394c9.jpg",
+      "width": 480,
+      "height": 300,
+      "bytes": 22202
+    },
+    "body": {
+      "src": "/media/28ff6ba798ef52c20b337cef92a671ffbf22dce1f4395945f7078b1eb5c8b51d.jpg",
+      "width": 1280,
+      "height": 800,
+      "bytes": 104336
+    },
+    "large": {
+      "src": "/media/88c5518658f3d54da40a1df14aa4f14624750df24537ebaf2e03845b04f18d30.jpg",
+      "width": 1584,
+      "height": 990,
+      "bytes": 160184
+    }
+  },
+  "photos": [
+    {
+      "id": "4b1b78d4-9bee-4a46-b881-6de8e875b8d5",
+      "alt": "나무 바닥 전시실 흰 벽에 크기가 다른 먹 작품 다섯 점이 나란히 걸려 있다",
+      "caption": "[샘플] 정하윤 개인전 「먹과 여백」 두 번째 전시실",
+      "credit": "샘플 이미지 (AI 생성)",
+      "artworkTitle": "",
+      "artist": "",
+      "source": "",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "",
+      "thumb": {
+        "src": "/media/2622e698b17135f68616e277bceb1583e6db50fe881cb5c3dd0f9382a0c394c9.jpg",
+        "width": 480,
+        "height": 300,
+        "bytes": 22202
+      },
+      "body": {
+        "src": "/media/28ff6ba798ef52c20b337cef92a671ffbf22dce1f4395945f7078b1eb5c8b51d.jpg",
+        "width": 1280,
+        "height": 800,
+        "bytes": 104336
+      },
+      "large": {
+        "src": "/media/88c5518658f3d54da40a1df14aa4f14624750df24537ebaf2e03845b04f18d30.jpg",
+        "width": 1584,
+        "height": 990,
+        "bytes": 160184
+      }
+    },
+    {
+      "id": "e34e0082-5c89-4bdb-92e7-725b0a0105aa",
+      "alt": "족자에 표구한 세로로 긴 화면에 옇은 원과 짧은 먹 획들이 위에서 아래로 흐르는 작품",
+      "caption": "[샘플] 둘째 방에 걸린 「달그림자」",
+      "credit": "샘플 이미지 (AI 생성, 실제 작품 아님)",
+      "artworkTitle": "달그림자",
+      "artist": "정하윤 (가상)",
+      "source": "",
+      "transcription": "",
+      "scriptStyle": "",
+      "materials": "한지에 먹, 족자",
+      "thumb": {
+        "src": "/media/a6c4aadcfbf70f1a5f358750388847d247028e1a6c1914c43e827f59129386bc.jpg",
+        "width": 343,
+        "height": 480,
+        "bytes": 10765
+      },
+      "body": {
+        "src": "/media/59f661c110f7fc2e1ec072c3e48a1dd189cd4836817998140c0a43546a5eab7c.jpg",
+        "width": 914,
+        "height": 1280,
+        "bytes": 57765
+      },
+      "large": {
+        "src": "/media/b599b97e99bcd297df0d9e379e899d229bf90b4f360a684ba58d668243e3b520.jpg",
+        "width": 1060,
+        "height": 1484,
+        "bytes": 81709
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "가람아트홀 전시 안내 (가상 · 샘플 기사)",
+      "url": "",
+      "type": "official"
+    }
+  ],
+  "event": {
+    "name": "정하윤 개인전 「먹과 여백」 (샘플)",
+    "organizer": "가람아트홀 (가상)",
+    "startDate": "2026-11-22",
+    "endDate": "2026-12-13",
+    "deadlineText": "월요일 휴관, 오전 10시~오후 6시",
+    "venue": "가람아트홀 제1전시실",
+    "target": "누구나 (관람료 무료)",
+    "officialUrl": "",
+    "contact": "",
+    "checkedAt": "2026-11-28"
+  },
+  "corrections": [],
+  "tags": [
+    "샘플",
+    "개인전",
+    "정하윤"
+  ],
+  "isOriginal": false,
+  "conflictOfInterest": "",
+  "seoTitle": "",
+  "seoDescription": ""
+}
