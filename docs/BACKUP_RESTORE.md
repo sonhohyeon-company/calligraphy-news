@@ -39,6 +39,13 @@ npm run backup -- backups/2026-11-26      # 폴더 생략 시 backups/YYYY-MM-DD
 - 필요한 저장소 비밀값: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - 비용 영향: 개인 비공개 저장소의 Actions 실행 시간과 artifact 저장 용량(GitHub Free 는 Packages 와 합쳐 소량, 2026-11 기준 약 500MB — 계정 설정의 Billing 에서 재확인)을 쓴다. 사진이 늘면 보관 기간을 줄이거나 이 워크플로를 끄고 2장 방식만 쓴다.
 - artifact 는 임시 보관이다. 발행인 또는 기술 관리자가 내려받아 따로 보관한다.
+- **암호화 (2026-11-29)**: 저장소가 공개라 artifact 를 GitHub 로그인한 누구나 내려받을 수 있다. 그래서 백업은 `backup.tgz.enc`(AES-256, 암호 `BACKUP_PASSPHRASE`)로만 올린다. 저장소 Settings → Secrets and variables → Actions 에 `BACKUP_PASSPHRASE` 가 없으면 올리지 않고 실패한다. 암호를 잃어버리면 백업을 풀 수 없으니 따로 적어 둔다.
+- 푸는 법 (내려받은 zip 안의 `backup.tgz.enc`):
+  ```
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in backup.tgz.enc -out backup.tgz   # 암호 입력
+  tar -xzf backup.tgz            # → weekly/ 폴더
+  npm run restore -- weekly      # 확인 후 --yes
+  ```
 
 ## 5. 복원 (`npm run restore`)
 
