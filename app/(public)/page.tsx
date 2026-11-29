@@ -1,7 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-// 붓 글꼴(Song Myung)은 1면 ‘이 주의 작품’ 석문에만 쓴다: 이 화면에서만 불러온다
-import '@fontsource/song-myung/400.css'
 import { featuredArticle, getArticles, getAuthors, getCategories, getSite, getSummaries } from '@/lib/content/load'
 import { scheduleEntries } from '@/lib/contest'
 import { homeLd } from '@/lib/seo/structured-data'

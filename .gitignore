@@ -22,3 +22,5 @@ content/samples/
 .publish-stage/
 assets/codex/
 assets/kcca/
+# 빌드 때 만드는 글꼴 파일 (scripts/build-fonts.ts)
+public/fonts/
