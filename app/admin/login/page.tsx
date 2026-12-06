@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LoginForm } from '@/components/admin/LoginForm'
+import { getSite } from '@/lib/content/load'
 
 const REASONS: Record<string, string> = {
   'signed-out': '로그아웃했습니다.',
@@ -11,12 +12,12 @@ const REASONS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
   const { reason } = await searchParams
   const notice = reason ? REASONS[reason] : undefined
+  const name = getSite().name
   return (
     // 왼쪽 먹색 판(제호·표어), 오른쪽 로그인. 휴대전화는 위아래로
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_32rem]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-dark p-12 text-white lg:flex">
-        {/* eslint-disable-next-line @next/next/no-img-element -- 제호 붓 글씨 */}
-        <img src="/brand/masthead.webp" alt="" width={1424} height={238} className="w-[22rem] invert" />
+        <p className="font-brush text-[2.75rem] leading-none">{name}</p>
         <p aria-hidden="true" className="font-brush pointer-events-none absolute -right-6 bottom-24 text-[14rem] leading-none text-white/[0.06]">먹</p>
         <div>
           <p className="display text-[2rem] leading-snug">한 획, 한 편의 기록</p>
@@ -25,7 +26,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </aside>
       <main className="flex flex-col justify-center px-6 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
-          <p className="font-bold text-muted lg:hidden">한국캘리그라피신문</p>
+          <p className="font-bold text-muted lg:hidden">{name}</p>
           <h1 className="mt-1 text-[1.75rem] font-bold tracking-tight">편집국 로그인</h1>
           {notice && (
             <p role="status" className="mt-5 rounded-lg bg-indigo-tint p-3 font-semibold text-indigo-dark">

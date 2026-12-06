@@ -229,7 +229,7 @@ async function main() {
     path.join(OUT, 'authors.json'),
     JSON.stringify(
       [
-        { slug: 'newsroom', name: '편집국', title: '', bio: '한국캘리그라피신문 편집국입니다. (샘플)', links: [] },
+        { slug: 'newsroom', name: '편집국', title: '', bio: '편집국입니다. (샘플)', links: [] },
         { slug: 'sample-reporter', name: '샘플 기자', title: '기자 (개발용 샘플)', bio: '개발용 샘플 작성자입니다. 실제 인물이 아닙니다.', links: [] },
       ],
       null,

@@ -25,11 +25,6 @@ const FONTS = ['korean', 'latin'].map((k) => ({
 }))
 
 const dataUri = (buf: Buffer, type: string) => `data:${type};base64,${buf.toString('base64')}`
-let mastheadCache: string | null = null
-async function masthead() {
-  mastheadCache ??= dataUri(await sharp(path.join(process.cwd(), 'public/brand/masthead.webp')).png().toBuffer(), 'image/png')
-  return mastheadCache
-}
 /** 공개 사진(/media/*.webp, 샘플 빌드는 /media/_samples/*)을 카드 칸 크기로 줄여 JPEG 로 */
 async function photo(src: string, w: number, h: number, fit: 'cover' | 'inside') {
   const file = path.join(process.cwd(), 'public', src)
@@ -62,8 +57,7 @@ export async function siteCard(site: Site) {
             <Seal ch="먹" size={56} />
           </div>
           <div style={{ display: 'flex', flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={await masthead()} width={860} height={Math.round((860 * 238) / 1424)} alt="" />
+            <div style={{ display: 'flex', fontSize: 96, lineHeight: 1 }}>{site.name}</div>
             {motto && <div style={{ display: 'flex', marginTop: 34, fontSize: 34, letterSpacing: 10, color: MUTED }}>{motto}</div>}
           </div>
           <div style={{ display: 'flex', borderTop: `6px solid ${INK}` }} />
@@ -75,7 +69,7 @@ export async function siteCard(site: Site) {
 }
 
 /** 기사 카드: 왼쪽 사진(작품은 자르지 않고 흰 매트에), 오른쪽 분야 · 제목 · 제호 · 기자 인장 */
-export async function articleCard(a: PublicArticle, category: Category | null, authorName: string) {
+export async function articleCard(a: PublicArticle, category: Category | null, authorName: string, siteName: string) {
   const PW = 620 // 사진 칸 너비
   const img = a.image
   // 작품이거나 세로로 긴 사진(세로 글씨 수상작 등)은 잘라내지 않고 매트 위에 온전히
@@ -102,8 +96,7 @@ export async function articleCard(a: PublicArticle, category: Category | null, a
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: `3px solid ${INK}`, paddingTop: 22 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={await masthead()} width={250} height={Math.round((250 * 238) / 1424)} alt="" />
+        <div style={{ display: 'flex', fontSize: 32, lineHeight: 1 }}>{siteName}</div>
         {seal && <Seal ch={seal} size={50} />}
       </div>
     </div>

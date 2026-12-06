@@ -12,31 +12,12 @@ import { subscribeDay } from './client-widgets'
 
 type Item = { href: string; name: string }
 
-export function Masthead({ name, compact = false, inverse = false }: { name: string; compact?: boolean; inverse?: boolean }) {
-  // 가칭 제호의 붓 글씨(시안). 설정에서 제호가 바뀌면 붓 글꼴 글자로 대신한다.
-  if (name === '한국캘리그라피신문') {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src="/brand/masthead.webp"
-        width={1424}
-        height={238}
-        alt={name}
-        className={`h-auto max-w-full ${compact ? 'w-[min(9.5rem,45vw)]' : 'w-[min(9.5rem,42vw)] md:w-[11rem] lg:w-[12rem]'} ${inverse ? 'invert' : ''}`}
-      />
-    )
-  }
+export function Masthead({ name, compact = false }: { name: string; compact?: boolean }) {
   return <span className={`font-brush leading-none ${compact ? 'text-[1.75rem]' : 'text-[2rem]'}`}>{name}</span>
 }
 
 /** 1면 큰 제호 */
 function BigMasthead({ name }: { name: string }) {
-  if (name === '한국캘리그라피신문') {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src="/brand/masthead.webp" width={1424} height={238} alt={name} className="mx-auto h-auto w-[min(32rem,100%)] lg:w-[36rem]" />
-    )
-  }
   return <span className="font-brush text-[4rem] leading-none">{name}</span>
 }
 

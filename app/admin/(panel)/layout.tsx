@@ -17,8 +17,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const siteName = ((settings?.data as { name?: string })?.name) || DEFAULT_SITE.name
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5 px-1 py-1" aria-label="편집국 첫 화면">
-      <span className="[&_img]:w-[8.75rem]">
-        <Masthead name={siteName} compact inverse />
+      <span>
+        <Masthead name={siteName} compact />
       </span>
       <span className="shrink-0 whitespace-nowrap rounded border border-white/30 px-1.5 py-px text-[0.8571rem] font-semibold text-white/85">편집국</span>
     </Link>

@@ -1,5 +1,6 @@
 'use client'
 
+import { DEFAULT_SITE } from '@/lib/content/site-defaults'
 import Link from 'next/link'
 import { useRef, useState, useTransition } from 'react'
 import { requestSettingsRelease, saveHomeSettings } from '@/app/admin/actions'
@@ -104,7 +105,7 @@ export function FrontPageEditor({ list, media, initial, canEdit }: { list: HomeC
 
       {/* 1면 축소판 */}
       <div className="mt-3 rounded-xl border border-line bg-[#fafbfc] p-3 md:p-4">
-        <p className="font-brush text-center text-[1.125rem] leading-none">한국캘리그라피신문</p>
+        <p className="font-brush text-center text-[1.125rem] leading-none">{DEFAULT_SITE.name}</p>
         <div className="mt-2 border-t-2 border-ink pt-2.5">
           {/* 좁은 화면: 주요 뉴스를 위 한 줄로 올리고 직접 고르는 두 칸을 나란히 (칸이 너무 좁아지지 않게) */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1.1fr)]">

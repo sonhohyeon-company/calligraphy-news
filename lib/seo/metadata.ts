@@ -5,7 +5,7 @@ import { toKstIso } from '../dates'
 import { truncateText } from '../content/body'
 
 // 공유 미리보기 그림: 빌드 때 만든 1200×630 카드 (lib/seo/og-card.tsx)
-export const DEFAULT_OG_IMAGE = { url: '/og-default.jpg', width: 1200, height: 630, alt: '한국캘리그라피신문 제호' }
+export const DEFAULT_OG_IMAGE = { url: '/og-default.jpg', width: 1200, height: 630, alt: '신문 제호' }
 
 // 페이지별 alternates 가 루트 설정을 덮어쓰므로 RSS 자동 발견 링크를 함께 넣는다
 const RSS = { 'application/rss+xml': [{ url: '/rss.xml', title: 'RSS' }] }

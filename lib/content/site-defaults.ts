@@ -73,8 +73,8 @@ export const DEFAULT_PAGES: Site['pages'] = {
 }
 
 export const DEFAULT_SITE: Site = {
-  name: '한국캘리그라피신문',
-  nameEn: 'Korea Calligraphy News',
+  name: '한국캘리문화신문',
+  nameEn: 'Korea Calli Culture News',
   slogan: '글씨를 넘어 예술로, 예술을 넘어 문화로.',
   motto: '한 획, 한 편의 기록',
   description: '캘리그라피 전문 인터넷신문(창간 준비 중). 공모전·전시 일정, 작가 이야기, 전문가 칼럼을 전합니다.',
