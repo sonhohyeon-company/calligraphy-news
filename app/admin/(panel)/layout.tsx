@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Masthead } from '@/components/public/SiteHeader'
 import { AdminMobileBar, AdminSidebar } from '@/components/admin/AdminNav'
 import { requireEditorPage } from '@/lib/security/auth'
 import { DEFAULT_SITE } from '@/lib/content/site-defaults'
@@ -16,7 +17,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const siteName = ((settings?.data as { name?: string })?.name) || DEFAULT_SITE.name
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5 px-1 py-1 text-white" aria-label="편집국 첫 화면">
-      <span className="font-brush whitespace-nowrap text-[1.125rem] leading-none">{siteName}</span>
+      <span className="[&_img]:h-[1.75rem]">
+        <Masthead name={siteName} compact inverse />
+      </span>
       <span className="shrink-0 whitespace-nowrap rounded border border-white/30 px-1.5 py-px text-[0.8571rem] font-semibold text-white/85">편집국</span>
     </Link>
   )

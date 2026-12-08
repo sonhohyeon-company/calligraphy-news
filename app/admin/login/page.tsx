@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { LoginForm } from '@/components/admin/LoginForm'
 import { getSite } from '@/lib/content/load'
+import { Masthead } from '@/components/public/SiteHeader'
 
 const REASONS: Record<string, string> = {
   'signed-out': '로그아웃했습니다.',
@@ -17,7 +18,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     // 왼쪽 먹색 판(제호·표어), 오른쪽 로그인. 휴대전화는 위아래로
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_32rem]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-dark p-12 text-white lg:flex">
-        <p className="font-brush text-[2.75rem] leading-none">{name}</p>
+        <div className="self-start [&_img]:h-auto [&_img]:w-[22rem]">
+          <Masthead name={name} inverse />
+        </div>
         <p aria-hidden="true" className="font-brush pointer-events-none absolute -right-6 bottom-24 text-[14rem] leading-none text-white/[0.06]">먹</p>
         <div>
           <p className="display text-[2rem] leading-snug">한 획, 한 편의 기록</p>

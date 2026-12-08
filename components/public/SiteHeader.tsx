@@ -12,12 +12,26 @@ import { subscribeDay } from './client-widgets'
 
 type Item = { href: string; name: string }
 
-export function Masthead({ name, compact = false }: { name: string; compact?: boolean }) {
+// 제호 붓글씨 그림(검은 먹, 투명 바탕)은 이 제호일 때만 쓴다. 설정에서 제호가 바뀌면 붓 글꼴 글자로 대신한다.
+export const MASTHEAD_NAME = '한국캘리문화신문'
+export const MASTHEAD = { src: '/brand/masthead.webp', width: 1600, height: 545 }
+
+export function Masthead({ name, compact = false, inverse = false }: { name: string; compact?: boolean; inverse?: boolean }) {
+  if (name === MASTHEAD_NAME) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img {...MASTHEAD} alt={name} className={`w-auto max-w-full ${compact ? 'h-[2.125rem]' : 'h-[2.5rem] md:h-[2.75rem]'} ${inverse ? 'invert' : ''}`} />
+    )
+  }
   return <span className={`font-brush leading-none ${compact ? 'text-[1.75rem]' : 'text-[2rem]'}`}>{name}</span>
 }
 
 /** 1면 큰 제호 */
 function BigMasthead({ name }: { name: string }) {
+  if (name === MASTHEAD_NAME) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...MASTHEAD} alt={name} className="mx-auto h-auto w-[min(17rem,78vw)] md:w-[20rem] lg:w-[22rem]" />
+  }
   return <span className="font-brush text-[4rem] leading-none">{name}</span>
 }
 

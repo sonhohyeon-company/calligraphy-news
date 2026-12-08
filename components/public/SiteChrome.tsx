@@ -39,7 +39,7 @@ export function SiteFooter({ site }: { site: Site }) {
       <div className="wrap py-10 lg:py-14">
         <div className="grid gap-8 md:grid-cols-[2fr_3fr]">
           <div>
-            <Masthead name={site.name} compact />
+            <Masthead name={site.name} compact inverse />
             {!registered && <p className="mt-2 text-[1rem] font-bold text-on-dark-muted">창간 준비 중</p>}
           </div>
           <nav aria-label="신문사 안내">

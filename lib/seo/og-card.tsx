@@ -25,6 +25,18 @@ const FONTS = ['korean', 'latin'].map((k) => ({
 }))
 
 const dataUri = (buf: Buffer, type: string) => `data:${type};base64,${buf.toString('base64')}`
+// 제호 붓글씨 그림 (SiteHeader 의 MASTHEAD 와 같은 파일·이름). 다른 제호면 붓 글꼴 글자로
+const MAST = { name: '한국캘리문화신문', file: 'public/brand/masthead.webp', ratio: 545 / 1600 }
+let mastheadCache: string | null = null
+async function masthead() {
+  mastheadCache ??= dataUri(await sharp(path.join(process.cwd(), MAST.file)).png().toBuffer(), 'image/png')
+  return mastheadCache
+}
+async function Title({ name, width, fontSize }: { name: string; width: number; fontSize: number }) {
+  if (name !== MAST.name) return <div style={{ display: 'flex', fontSize, lineHeight: 1 }}>{name}</div>
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={await masthead()} width={width} height={Math.round(width * MAST.ratio)} alt="" />
+}
 /** 공개 사진(/media/*.webp, 샘플 빌드는 /media/_samples/*)을 카드 칸 크기로 줄여 JPEG 로 */
 async function photo(src: string, w: number, h: number, fit: 'cover' | 'inside') {
   const file = path.join(process.cwd(), 'public', src)
@@ -57,7 +69,7 @@ export async function siteCard(site: Site) {
             <Seal ch="먹" size={56} />
           </div>
           <div style={{ display: 'flex', flex: 1, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ display: 'flex', fontSize: 96, lineHeight: 1 }}>{site.name}</div>
+            {await Title({ name: site.name, width: 640, fontSize: 96 })}
             {motto && <div style={{ display: 'flex', marginTop: 34, fontSize: 34, letterSpacing: 10, color: MUTED }}>{motto}</div>}
           </div>
           <div style={{ display: 'flex', borderTop: `6px solid ${INK}` }} />
@@ -96,7 +108,7 @@ export async function articleCard(a: PublicArticle, category: Category | null, a
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: `3px solid ${INK}`, paddingTop: 22 }}>
-        <div style={{ display: 'flex', fontSize: 32, lineHeight: 1 }}>{siteName}</div>
+        {await Title({ name: siteName, width: 170, fontSize: 32 })}
         {seal && <Seal ch={seal} size={50} />}
       </div>
     </div>
