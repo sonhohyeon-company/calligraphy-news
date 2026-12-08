@@ -1,6 +1,6 @@
 {
-  "releaseId": "r20261208144923-f73c",
-  "generatedAt": "2026-12-08T05:49:23.851Z",
+  "releaseId": "r20261208145040-edf6",
+  "generatedAt": "2026-12-08T05:50:40.789Z",
   "articles": [
     {
       "id": "04b84beb-08c0-48ac-ac2f-cbc893024e2a",
@@ -23,14 +23,6 @@
       "revisionId": "cb1c30ad-af6d-4c4a-90e1-fef80a40ef56"
     },
     {
-      "id": "5a430f0e-22cf-4fe8-8155-45765f75bc05",
-      "revisionId": "a214720d-e014-46c8-99dc-211e09c0e027"
-    },
-    {
-      "id": "5fac657c-d3f3-48c0-917b-da33bcb03875",
-      "revisionId": "6bc51dbb-5ca5-4c15-bf16-338d0c76b84d"
-    },
-    {
       "id": "a6f73e90-a47e-4571-9695-537f3620bf28",
       "revisionId": "11e103f5-6c30-4b49-8ea7-f9ad9d80c027"
     },
@@ -49,10 +41,6 @@
     {
       "id": "bc1f0698-edad-4e87-b031-52f39e6c3611",
       "revisionId": "e655913a-6b5b-4ffe-925f-677325e18fb0"
-    },
-    {
-      "id": "bf6981c4-dd35-4516-a902-35843df816c1",
-      "revisionId": "23245439-ce19-40f1-81fa-474a696c75c3"
     },
     {
       "id": "c4a1a017-fc5f-4040-9fc4-9548e6fb83c5",
