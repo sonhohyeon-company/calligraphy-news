@@ -1,22 +1,5 @@
 {
-  "releaseId": "r20261208145435-3adb",
-  "generatedAt": "2026-12-08T05:54:36.046Z",
-  "articles": [
-    {
-      "id": "04b84beb-08c0-48ac-ac2f-cbc893024e2a",
-      "revisionId": "b0bac803-262a-4b41-898b-98e84cbeba99"
-    },
-    {
-      "id": "05e545e4-1f5f-49c4-b3ec-f26c0cb8e688",
-      "revisionId": "4fa48981-ceee-410b-b65b-b311a1c88bdd"
-    },
-    {
-      "id": "4ca11f5f-32ed-4bd6-a41d-0baa070501c3",
-      "revisionId": "cb1c30ad-af6d-4c4a-90e1-fef80a40ef56"
-    },
-    {
-      "id": "bbaae0a6-e2a3-4150-baa3-3d3ab76bdfe9",
-      "revisionId": "3ac537d7-4b11-41c0-b5f1-e4cf4758b2e0"
-    }
-  ]
+  "releaseId": "r20261208145529-f7c9",
+  "generatedAt": "2026-12-08T05:55:30.382Z",
+  "articles": []
 }
